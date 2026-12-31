@@ -11,114 +11,148 @@ export const CASO_ESTOMAGO: Caso = {
   muestra: {
     id: "muestra",
     titulo: "Toma de muestra",
-    pregunta: "La paciente ya está en endoscopia. ¿Qué muestra pides?",
-    opciones: [
+    pregunta:
+      "La paciente está en endoscopia. Elige un instrumento y toma la muestra donde haga falta.",
+    solucion: "Biopsias con pinza, una del antro y una del cuerpo.",
+    explicacion:
+      "La bacteria se reparte de forma desigual, así que un solo fragmento puede salir limpio. Con uno de antro y uno de cuerpo, lejos de la úlcera, la ureasa rápida rinde más.",
+    instrumentos: [
       {
-        id: "biopsia",
-        texto: "Biopsias gástricas de más de un sitio",
+        id: "pinza",
+        nombre: "Pinza de biopsia",
         acierto: true,
-        respuesta:
-          "La colonización es irregular: un solo fragmento puede caer en una zona sin bacterias. La misma toma sirve para ureasa rápida, histología y cultivo.",
+        respuesta: "La pinza toma un fragmento de mucosa, que es donde vive la bacteria.",
       },
       {
-        id: "jugo",
-        texto: "Jugo gástrico aspirado",
+        id: "sonda",
+        nombre: "Sonda de aspiración",
         acierto: false,
         respuesta:
-          "La bacteria vive en lo profundo del moco, junto al epitelio, no flotando en la luz. Además, otras bacterias con ureasa pueden aparecer ahí. Pide biopsias.",
+          "La sonda saca jugo gástrico. La bacteria vive en lo profundo del moco, no flotando en la luz, y ahí puede haber otras bacterias con ureasa.",
       },
       {
-        id: "suero",
-        texto: "Suero para anticuerpos",
+        id: "tubo",
+        nombre: "Tubo para suero",
         acierto: false,
         respuesta:
-          "Una serología positiva no distingue infección activa de pasada, y esa es justo la pregunta. Aprovecha la endoscopia y pide biopsias.",
+          "Con suero buscarías anticuerpos. No distinguen una infección activa de una pasada, y esa es justo la pregunta.",
       },
     ],
-    fuentes: ["siwiec-2026", "schreiber-2004", "imperial-2024", "osaki-2008"],
+    sitios: [
+      { id: "cuerpo", nombre: "Cuerpo" },
+      { id: "antro", nombre: "Antro" },
+    ],
+    incompleta:
+      "Con un solo sitio puedes caer en una zona sin bacterias y dar un falso negativo. Falta otra biopsia.",
+    fuentes: ["yang-hu-2021", "siwiec-2026", "schreiber-2004", "imperial-2024", "osaki-2008"],
   },
-  suspension: {
-    id: "suspension",
-    titulo: "Antes de procesar",
-    pregunta: "La paciente tomó omeprazol hasta ayer. ¿Cómo afecta a la ureasa rápida?",
-    opciones: [
+  medicacion: {
+    id: "medicacion",
+    titulo: "Fase preanalítica",
+    pregunta: "Antes de procesar, lee la historia. Toca el dato que puede arruinar la prueba.",
+    solucion: "El omeprazol que suspendió ayer: puede causar un falso negativo.",
+    explicacion:
+      "El omeprazol reduce las bacterias activas y con ellas la ureasa. Hoy la muestra se procesa igual, pero anotas el dato: un resultado negativo no descartaría la infección.",
+    historia: [
       {
-        id: "falso-negativo",
-        texto: "Puede dar un falso negativo",
-        acierto: true,
-        respuesta:
-          "Los inhibidores de la bomba de protones, los antibióticos y el bismuto bajan la sensibilidad. Un negativo hoy no descartaría la infección.",
+        texto: "Mujer de 46 años.",
+        clave: false,
+        respuesta: "La edad no cambia la reacción de la ureasa.",
       },
       {
-        id: "falso-positivo",
-        texto: "Siempre da un falso positivo",
-        acierto: false,
-        respuesta:
-          "El problema principal es el contrario: con menos bacterias activas hay menos ureasa y la prueba puede salir negativa aunque haya infección.",
+        texto: "Ardor en la boca del estómago desde hace tres meses.",
+        clave: false,
+        respuesta: "Es el motivo de la consulta. No altera la prueba.",
       },
       {
-        id: "nada",
-        texto: "No afecta, porque es una prueba enzimática",
-        acierto: false,
-        respuesta:
-          "Justo por ser enzimática depende de cuántas bacterias activas haya en el fragmento. El tratamiento reciente la reduce.",
+        texto: "Toma omeprazol por su cuenta. Lo suspendió ayer.",
+        clave: true,
+        respuesta: "Los inhibidores de la bomba de protones bajan la sensibilidad de la prueba.",
+      },
+      {
+        texto: "La endoscopia muestra gastritis y una úlcera duodenal.",
+        clave: false,
+        respuesta: "Orienta el diagnóstico, pero no impide leer la prueba.",
       },
     ],
-    fuentes: ["siwiec-2026", "el-nujumi-1998"],
+    espera: {
+      pregunta:
+        "Si hubiera que confirmar con una prueba de aliento, ¿cuántos días sin omeprazol esperarías?",
+      hoy: 1,
+      minimo: 14,
+      maximo: 28,
+      corta:
+        "Es pronto: aún puede haber pocas bacterias activas y salir un falso negativo. Alarga la espera.",
+    },
+    fuentes: ["yang-hu-2021", "siwiec-2026", "el-nujumi-1998"],
   },
-  lecturaUreasa: {
-    id: "lectura-ureasa",
+  reaccion: {
+    id: "reaccion",
     titulo: "Ureasa rápida",
-    pregunta: "El indicador pasó de amarillo a rosado. ¿Cómo lo lees?",
-    opciones: [
-      {
-        id: "positiva",
-        texto: "Positiva: hay actividad de ureasa en la biopsia",
-        acierto: true,
-        respuesta:
-          "La ureasa del microbio partió la urea del reactivo y el amoníaco subió el pH. Es la misma reacción con la que te protegiste del ácido.",
-      },
-      {
-        id: "negativa",
-        texto: "Negativa: el color normal es el rosado",
-        acierto: false,
-        respuesta:
-          "Es al revés. Con rojo de fenol, el amarillo es el punto de partida y el rosado indica que el pH subió.",
-      },
-      {
-        id: "acido",
-        texto: "Inválida: el ácido de la biopsia cambió el color",
-        acierto: false,
-        respuesta:
-          "El ácido mantendría el amarillo. El rosado aparece cuando el medio se alcaliniza.",
-      },
+    pregunta: "El pocillo se puso rosado. Ordena lo que pasó dentro.",
+    solucion: "Positiva: la ureasa de la biopsia libera amoníaco, sube el pH y vira el indicador.",
+    explicacion:
+      "La prueba es positiva: hay actividad de ureasa en la biopsia. Es la misma reacción con la que te protegiste del ácido.",
+    piezas: [
+      "La biopsia aporta ureasa",
+      "La ureasa parte la urea",
+      "Se libera amoníaco",
+      "Sube el pH",
+      "El rojo de fenol vira a rosado",
     ],
     fuentes: ["siwiec-2026", "celli-2009"],
   },
   lecturaGram: {
     id: "lectura-gram",
     titulo: "Lectura del Gram",
-    pregunta: "Compara la muestra con el control grampositivo. ¿Qué ves en la muestra?",
-    opciones: [
+    pregunta: "Describe el campo de la muestra. El otro campo es un control grampositivo.",
+    solucion: "Bacilos curvos, rosados: gramnegativos.",
+    explicacion:
+      "Perdieron el violeta con el alcohol y tomaron la safranina. La forma curva orienta, pero no identifica la especie por sí sola.",
+    campos: [
       {
-        id: "curvos-negativos",
-        texto: "Bacilos curvos, rosados: gramnegativos",
-        acierto: true,
-        respuesta:
-          "Perdieron el violeta con el alcohol y tomaron la safranina. La forma curva orienta, pero no identifica la especie por sí sola.",
+        id: "forma",
+        nombre: "Forma",
+        opciones: [
+          {
+            texto: "Bacilos curvos",
+            correcta: true,
+            porque: "Son alargados y con una curva, a veces en espiral.",
+          },
+          {
+            texto: "Cocos en racimo",
+            correcta: false,
+            porque: "Los cocos en racimo son los del control. Mira el campo de la muestra.",
+          },
+        ],
       },
       {
-        id: "cocos-positivos",
-        texto: "Cocos en racimo, violetas: grampositivos",
-        acierto: false,
-        respuesta: "Eso es el control. Mira el otro campo: la forma y el color son distintos.",
+        id: "color",
+        nombre: "Color",
+        opciones: [
+          { texto: "Rosado", correcta: true, porque: "Es el color que aporta la safranina." },
+          {
+            texto: "Violeta",
+            correcta: false,
+            porque: "El violeta quedó en el control. La muestra lo perdió con el alcohol.",
+          },
+        ],
       },
       {
-        id: "curvos-positivos",
-        texto: "Bacilos curvos, violetas: grampositivos",
-        acierto: false,
-        respuesta:
-          "La forma es correcta. El color no: después del alcohol ya no retenían el cristal violeta.",
+        id: "gram",
+        nombre: "Gram",
+        opciones: [
+          {
+            texto: "Negativo",
+            correcta: true,
+            porque: "Rosado al final significa que no retuvo el cristal violeta.",
+          },
+          {
+            texto: "Positivo",
+            correcta: false,
+            porque: "Una grampositiva habría conservado el violeta, como el control.",
+          },
+        ],
       },
     ],
     fuentes: ["reynoso-gram", "marshall-1984", "beveridge-1983"],
@@ -126,29 +160,53 @@ export const CASO_ESTOMAGO: Caso = {
   informe: {
     id: "informe",
     titulo: "Informe",
-    pregunta: "Ureasa rápida positiva y bacilos gramnegativos curvos. ¿Qué informas?",
-    opciones: [
+    pregunta: "Arma el informe. Incluye solo lo que estas pruebas permiten afirmar.",
+    solucion:
+      "Ureasa rápida positiva y bacilos gramnegativos curvos, compatibles con *H. pylori*. Correlacionar con histología.",
+    explicacion:
+      "Dices lo que viste, lo que sugiere y qué falta para confirmarlo. Usar al menos dos pruebas mejora la sensibilidad y la especificidad.",
+    frases: [
       {
-        id: "completo",
-        texto:
-          "Ureasa rápida positiva y bacilos gramnegativos curvos, compatibles con *H. pylori*. Correlacionar con histología.",
-        acierto: true,
-        respuesta:
-          "Dices lo que viste, lo que sugiere y qué falta para confirmarlo. Usar al menos dos pruebas mejora la sensibilidad y la especificidad.",
+        id: "ureasa",
+        texto: "Ureasa rápida: positiva.",
+        incluir: true,
+        porque: "Es un resultado que obtuviste.",
       },
       {
-        id: "excesivo",
-        texto: "Infección por *H. pylori* resistente. Iniciar tratamiento.",
-        acierto: false,
-        respuesta:
-          "Ninguna de las dos pruebas mide resistencia: eso requiere una prueba de sensibilidad. Y el tratamiento lo decide el equipo clínico, no el informe.",
+        id: "gram",
+        texto: "Se observan bacilos gramnegativos curvos.",
+        incluir: true,
+        porque: "Describe forma y tinción, que es lo que se ve en la lámina.",
       },
       {
-        id: "escaso",
+        id: "compatible",
+        texto: "Hallazgos compatibles con *Helicobacter pylori*.",
+        incluir: true,
+        porque: "Une las dos pruebas sin afirmar más de lo que muestran.",
+      },
+      {
+        id: "histologia",
+        texto: "Correlacionar con histología.",
+        incluir: true,
+        porque: "Dice qué falta para confirmar.",
+      },
+      {
+        id: "resistente",
+        texto: "Cepa resistente a claritromicina.",
+        incluir: false,
+        porque: "Ninguna de las dos pruebas mide resistencia. Eso pide una prueba de sensibilidad.",
+      },
+      {
+        id: "tratamiento",
+        texto: "Iniciar tratamiento antibiótico.",
+        incluir: false,
+        porque: "El tratamiento lo decide el equipo clínico, no el informe del laboratorio.",
+      },
+      {
+        id: "vago",
         texto: "Se observan bacterias.",
-        acierto: false,
-        respuesta:
-          "Es cierto, pero inútil para decidir. Faltan la morfología, el Gram, el resultado de la ureasa y qué sugieren juntos.",
+        incluir: false,
+        porque: "Es cierto, pero no ayuda a decidir: faltan la forma y el Gram.",
       },
     ],
     fuentes: ["urgessa-2023", "siwiec-2026", "malfertheiner-2022"],
@@ -162,6 +220,7 @@ export const PASOS_GRAM: readonly PasoTincion[] = [
     id: "cristal-violeta",
     reactivo: "Cristal violeta",
     funcion: "Colorante primario",
+    descripcion: "Entra en todas las bacterias y las tiñe de violeta.",
     segundos: 60,
     efectoPositivo: "Violeta",
     efectoNegativo: "Violeta",
@@ -170,6 +229,7 @@ export const PASOS_GRAM: readonly PasoTincion[] = [
     id: "lugol",
     reactivo: "Lugol",
     funcion: "Mordiente: forma un complejo grande con el cristal violeta",
+    descripcion: "Se une al cristal violeta y forma un complejo grande, difícil de sacar.",
     segundos: 60,
     efectoPositivo: "Violeta",
     efectoNegativo: "Violeta",
@@ -178,6 +238,7 @@ export const PASOS_GRAM: readonly PasoTincion[] = [
     id: "alcohol-acetona",
     reactivo: "Alcohol-acetona",
     funcion: "Decolorante: altera la membrana externa de las gramnegativas",
+    descripcion: "Les quita el violeta a las gramnegativas. Las grampositivas lo retienen.",
     segundos: 10,
     efectoPositivo: "Violeta",
     efectoNegativo: "Incoloro",
@@ -186,6 +247,7 @@ export const PASOS_GRAM: readonly PasoTincion[] = [
     id: "safranina",
     reactivo: "Safranina",
     funcion: "Colorante de contraste",
+    descripcion: "Tiñe de rosado las bacterias que quedaron sin color.",
     segundos: 30,
     efectoPositivo: "Violeta",
     efectoNegativo: "Rosado a rojo",
