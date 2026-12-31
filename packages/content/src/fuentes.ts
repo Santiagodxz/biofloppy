@@ -1,3 +1,4 @@
+import { FUENTES_CURSO } from "./curso/fuentes.ts";
 import type { Fuente } from "./esquemas.ts";
 
 /**
@@ -98,6 +99,15 @@ export const FUENTES: readonly Fuente[] = [
     publicacion: "Frontiers in Microbiology",
     url: "https://doi.org/10.3389/fmicb.2026.1889913",
     lectura: "completa",
+  },
+  {
+    id: "yang-hu-2021",
+    autores: "Yang H, Hu B",
+    anio: 2021,
+    titulo: "Diagnosis of Helicobacter pylori infection and recent advances",
+    publicacion: "Diagnostics",
+    url: "https://doi.org/10.3390/diagnostics11081305",
+    lectura: "secciones",
   },
   {
     id: "urgessa-2023",
@@ -239,4 +249,5 @@ export const FUENTES: readonly Fuente[] = [
     url: "https://doi.org/10.1039/d5sm01040c",
     lectura: "resumen",
   },
+  ...FUENTES_CURSO,
 ];

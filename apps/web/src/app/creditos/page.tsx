@@ -16,7 +16,7 @@ const enlace = "underline decoration-linea underline-offset-4 hover:decoration-m
 export default function Pagina() {
   const fuentes = [...FUENTES].sort((a, b) => a.autores.localeCompare(b.autores, "es"));
   return (
-    <div data-tema="claro" className="min-h-dvh bg-fondo text-texto">
+    <div className="min-h-dvh">
       <Cabecera />
       <main className="mx-auto max-w-3xl px-5 pt-8 pb-20 sm:px-8">
         <h1 className="text-4xl font-bold sm:text-5xl">Fuentes y créditos</h1>
@@ -58,7 +58,9 @@ export default function Pagina() {
               </a>
               <p className="text-suave">
                 {f.autores} {f.publicacion}, {f.anio}
-                {f.lectura === "resumen" ? " (resumen)" : ""}
+                {f.lectura === "completa"
+                  ? ""
+                  : ` (${f.lectura === "resumen" ? "resumen" : "solo las secciones usadas"})`}
               </p>
             </li>
           ))}

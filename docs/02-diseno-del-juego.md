@@ -10,6 +10,29 @@ En cada región del cuerpo, Floppy **encarna** a un microorganismo real y adopta
 
 Al terminar el recorrido, la perspectiva se invierte. Llega una muestra al laboratorio y quien juega pasa a ser el profesional que debe identificar al microbio que acaba de encarnar, o a uno parecido.
 
+## El curso: primero, las bases
+
+Antes del mapa hay un curso para quien no sabe nada del área. Es la entrada de la plataforma, pero **no cierra el mapa**: quien ya domina las bases puede ir directo al cuerpo, y la ficha del estómago en el mapa recomienda las lecciones que le ayudan.
+
+| Módulo                        | Lecciones | De qué trata                                                        |
+| ----------------------------- | --------- | ------------------------------------------------------------------- |
+| 1. El mundo microbiano        | 4         | Qué es un microbio, su tamaño, dónde vive y quién lo estudia        |
+| 2. La célula                  | 4         | Con núcleo y sin él, partes, tipos de pared y formas                |
+| 3. Cómo viven y crecen        | 4         | Alimento, división, temperatura y resistencia                       |
+| 4. Virus, hongos y parásitos  | 3         | Los otros grupos y cómo se buscan                                   |
+| 5. Infección y defensas       | 3         | Transmisión, inmunidad, vacunas y antibióticos                      |
+| 6. Trabajar en el laboratorio | 3         | Bioseguridad, esterilización y microscopio                          |
+| 7. Descubrir un microbio      | 4         | Gram, cultivo, identificación y antibiograma                        |
+| 8. Bioanálisis                | 5         | Muestra, sangre, otros líquidos, grupos y confianza en un resultado |
+
+Cada lección sigue el mismo camino:
+
+1. **Ideas.** De una en una, con un dibujo y frases cortas. Las palabras nuevas se definen ahí mismo y pasan al glosario.
+2. **Práctica.** Se hace algo con las manos: clasificar, ordenar, unir, señalar o usar un simulador (microscopio, tinción, incubadora, centrífuga, antibiograma). Lo correcto se queda y lo incorrecto vuelve.
+3. **Tarjeta.** Una por lección, que entra al repaso.
+
+Las lecciones se pueden abrir en cualquier orden. El curso solo sugiere la siguiente.
+
 ## Ciclo de una misión
 
 ```mermaid
@@ -31,6 +54,24 @@ flowchart LR
 5. **Informe.** Redactar el resultado con lo que se puede afirmar y lo que no.
 6. **Retroalimentación.** Qué acertaste, qué no y por qué, con la fuente.
 7. **Repaso.** Lo que fallaste vuelve en los días siguientes.
+
+### Niveles de una misión
+
+Una misión se divide en niveles cortos. Antes de cada uno, una pantalla dice qué hay que lograr, cómo se pasa y con qué tener cuidado. Durante la partida, un consejo cambia según la situación y una flecha señala hacia dónde ir. Al superarlo se ganan tarjetas y se abre el siguiente. La misma ruta se ve en el mapa y en la página de la misión.
+
+| Nivel del estómago | Se pasa cuando                                     | Tarjetas |
+| ------------------ | -------------------------------------------------- | -------- |
+| 0. Placa de Petri  | Nadas, notas que no hay inercia y hallas la fuente | 3        |
+| 1. El lago ácido   | Llegas a la capa de moco                           | 2        |
+| 2. El moco         | Cruzas el gel hasta el epitelio                    | 4        |
+| 3. El epitelio     | Te anclas a tres receptores Lewis b                | 2        |
+| 4. El laboratorio  | Firmas el informe                                  | 16       |
+
+### Tarjetas en lugar de cuestionarios
+
+Lo aprendido se guarda en tarjetas ilustradas. El frente pregunta con un dibujo; el reverso muestra el dibujo resuelto, la explicación y la fuente. Se repasan volteándolas y diciendo si se recordaban, uniendo parejas y ordenando procesos. La opción múltiple es la excepción: como mucho una por cada cinco conceptos, y solo para comprobar lo que la persona dice que ya sabe.
+
+En el laboratorio se actúa: tomar la biopsia, mover los días de espera, ordenar la reacción, teñir, enfocar y armar el informe. Un error explica por qué lo es y deja corregir.
 
 ### La conexión entre las dos mitades
 
@@ -72,6 +113,7 @@ Los microbios inmóviles se juegan distinto: el estafilococo avanza dividiéndos
 
 | Sistema         | Qué es                                                                 | Para qué sirve                                     |
 | --------------- | ---------------------------------------------------------------------- | -------------------------------------------------- |
+| **Tarjetas**    | Conceptos ganados en el curso, en los niveles o desde el modo estudio  | Material de repaso                                 |
 | **Cepario**     | Colección de microbios encarnados, con ficha técnica                   | Material de consulta y meta de colección           |
 | **Plásmidos**   | Mejoras que se obtienen por conjugación, transformación o transducción | El árbol de habilidades enseña genética bacteriana |
 | **Experiencia** | Puntos por jugar                                                       | Motivación                                         |
@@ -93,6 +135,7 @@ Una misma región se rejuega en los tres niveles con casos y pruebas diferentes.
 
 ## Modos
 
+- **Curso**: las bases, en lecciones cortas con práctica.
 - **Aventura**: el mapa y las misiones.
 - **Laboratorio libre**: practicar cualquier técnica sin historia.
 - **Repaso diario**: de 5 a 10 minutos con lo que toca repasar.

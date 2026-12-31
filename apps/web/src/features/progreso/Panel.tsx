@@ -1,8 +1,10 @@
 "use client";
 
-import { NOMBRE_TEMA, PREGUNTAS, type Tema } from "@biofloppy/content";
+import { LECCIONES, NOMBRE_TEMA, PREGUNTAS, TARJETAS, type Tema } from "@biofloppy/content";
 import type { Dominio } from "@biofloppy/learning";
 import { useEffect, useRef, useState } from "react";
+import { cuantasHechas } from "@/features/curso/curso";
+import { estaConseguida, estaSuperado, NIVELES_MISION } from "@/features/niveles/niveles";
 import { Boton, Enlace } from "@/ui/Boton";
 import { useProgreso } from "./progreso";
 
@@ -55,7 +57,7 @@ export function Panel() {
           <tr>
             <th>Tema</th>
             <th>Dominio</th>
-            <th>Preguntas vistas</th>
+            <th>Conceptos repasados</th>
           </tr>
         </thead>
         <tbody>
@@ -64,7 +66,7 @@ export function Panel() {
               <th scope="row" className="py-3.5 pr-4 font-semibold sm:w-64">
                 {NOMBRE_TEMA[d.tema as Tema]}
                 <span className="block font-normal text-sm text-suave sm:hidden">
-                  {d.vistas} de {d.total} vistas
+                  {d.vistas} de {d.total} repasados
                 </span>
               </th>
               <td className="py-3.5">
@@ -82,12 +84,34 @@ export function Panel() {
                 </div>
               </td>
               <td className="hidden w-40 py-3.5 text-right text-sm text-suave sm:table-cell">
-                {d.vistas} de {d.total} vistas
+                {d.vistas} de {d.total} repasados
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <h2 className="mt-12 text-2xl font-bold">Avance</h2>
+      <dl className="mt-4 flex flex-wrap gap-x-14 gap-y-5">
+        <div>
+          <dt className="text-suave">Lecciones del curso</dt>
+          <dd className="dato text-3xl">
+            {cuantasHechas(progreso)} de {LECCIONES.length}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-suave">Niveles del estómago</dt>
+          <dd className="dato text-3xl">
+            {NIVELES_MISION.filter((n) => estaSuperado(progreso, n.id)).length} de{" "}
+            {NIVELES_MISION.length}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-suave">Tarjetas</dt>
+          <dd className="dato text-3xl">
+            {TARJETAS.filter((t) => estaConseguida(progreso, t)).length} de {TARJETAS.length}
+          </dd>
+        </div>
+      </dl>
       <h2 className="mt-12 text-2xl font-bold">Experiencia</h2>
       <p className="mt-2 max-w-prose text-suave">
         <span className="dato text-3xl text-texto">{progreso.experiencia}</span> puntos por jugar y
@@ -95,8 +119,8 @@ export function Panel() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Enlace href="/repaso">Repasar ahora</Enlace>
-        <Enlace href="/mapa" tono="borde">
-          Ir al mapa
+        <Enlace href="/curso" tono="borde">
+          Seguir el curso
         </Enlace>
       </div>
       <h2 className="mt-14 text-2xl font-bold">Tus datos</h2>

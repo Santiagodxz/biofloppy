@@ -1,10 +1,15 @@
 "use client";
 
-import { REGIONES } from "@biofloppy/content";
+import { PREVIAS_ESTOMAGO, REGIONES } from "@biofloppy/content";
 import { ArrowRight, CircleCheck, Lock } from "lucide-react";
+import type { Route } from "next";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { estaHecha, leccion } from "@/features/curso/curso";
+import { nivelPendiente } from "@/features/niveles/niveles";
+import { Ruta } from "@/features/niveles/Ruta";
 import { useProgreso } from "@/features/progreso/progreso";
 import { Boton, Enlace } from "@/ui/Boton";
 import { Cabecera } from "@/ui/Cabecera";
@@ -29,6 +34,8 @@ export function Mapa() {
   const aumento = useRef<HTMLParagraphElement>(null);
   const velo = useRef<HTMLDivElement>(null);
   const llegada = useRef(false);
+  const ahora = nivelPendiente(progreso);
+  const previas = PREVIAS_ESTOMAGO.filter((id) => !estaHecha(progreso, id));
   const actual = REGIONES.find((r) => r.id === region) ?? REGIONES[0];
 
   useEffect(() => router.prefetch("/mision/estomago"), [router]);
@@ -60,10 +67,11 @@ export function Mapa() {
       <main className="mx-auto grid w-full max-w-7xl flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <h1 className="sr-only">Mapa del cuerpo</h1>
         <div
+          data-tema="oscuro"
           className={
             zoom
               ? "fixed inset-0 z-20 bg-fondo"
-              : "relative h-[52dvh] min-h-80 lg:h-auto lg:min-h-0"
+              : "relative h-[52dvh] min-h-80 overflow-hidden bg-fondo max-lg:mb-5 lg:mr-6 lg:mb-6 lg:ml-8 lg:h-auto lg:min-h-0 lg:rounded-2xl"
           }
         >
           <Lienzo3D
@@ -105,16 +113,42 @@ export function Mapa() {
                 <Texto>{actual.microbios.join(", ")}</Texto>
               </p>
               <p className="mt-3 text-suave">{actual.mecanica}</p>
-              <p className="mt-3 text-sm text-suave">{actual.materias.join(" · ")}</p>
+              <p className="mt-3 text-sm text-suave">{actual.materias.join(", ")}</p>
               {actual.disponible ? (
-                <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <Boton onClick={() => setZoom(true)}>
-                    Entrar <ArrowRight className="size-5" aria-hidden="true" />
-                  </Boton>
-                  <Enlace href="/estudio/estomago" tono="texto">
-                    Modo estudio
-                  </Enlace>
-                </div>
+                <>
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    <Boton onClick={() => setZoom(true)}>
+                      {ahora ? `Ir al nivel ${ahora.numero}` : "Entrar"}{" "}
+                      <ArrowRight className="size-5" aria-hidden="true" />
+                    </Boton>
+                    <Enlace href="/estudio/estomago" tono="texto">
+                      Modo estudio
+                    </Enlace>
+                  </div>
+                  {progreso && ahora?.numero === 1 && previas.length > 0 && (
+                    <details className="mt-5 rounded-lg border border-linea open:pb-2">
+                      <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">
+                        ¿Primera vez? {previas.length} lecciones que ayudan
+                      </summary>
+                      <ul className="px-4">
+                        {previas.map((id) => (
+                          <li key={id}>
+                            <Link
+                              href={`/curso/${id}` as Route}
+                              className="flex min-h-11 items-center underline decoration-linea underline-offset-4 hover:decoration-violeta"
+                            >
+                              {leccion(id).titulo}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  <h3 className="mt-6 mb-3 text-lg font-bold">Niveles</h3>
+                  <div className="-mb-3">
+                    <Ruta progreso={progreso} />
+                  </div>
+                </>
               ) : (
                 <p className="mt-5 flex items-center gap-2 font-semibold text-suave">
                   <Lock className="size-4" aria-hidden="true" /> En preparación
@@ -122,6 +156,10 @@ export function Mapa() {
               )}
             </div>
           )}
+          <p className="max-w-prose text-sm text-suave">
+            Para avanzar, supera los niveles en orden: cada uno abre el siguiente. Las demás
+            regiones están en preparación.
+          </p>
           <ul className="flex flex-col">
             {REGIONES.map((r) => (
               <li key={r.id} className="border-linea border-b last:border-0">
@@ -132,8 +170,8 @@ export function Mapa() {
                   className="flex min-h-12 w-full items-center justify-between gap-3 px-2 py-2 text-left transition-colors hover:bg-panel aria-pressed:bg-panel-alto"
                 >
                   <span className={r.disponible ? "font-semibold" : "text-suave"}>{r.nombre}</span>
-                  {progreso?.misiones.has(r.id) ? (
-                    <CircleCheck className="size-5 text-malaquita" aria-label="Misión completada" />
+                  {r.disponible && progreso && !ahora ? (
+                    <CircleCheck className="size-5 text-malaquita" aria-label="Completa" />
                   ) : r.disponible ? (
                     <span className="text-sm text-lugol">Disponible</span>
                   ) : (

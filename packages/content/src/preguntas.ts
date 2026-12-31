@@ -1,3 +1,4 @@
+import { PREGUNTAS_CURSO } from "./curso/index.ts";
 import type { Pregunta, Tema } from "./esquemas.ts";
 
 type Opcion = [texto: string, porque: string];
@@ -25,6 +26,7 @@ function pregunta(
 }
 
 export const PREGUNTAS: readonly Pregunta[] = [
+  ...PREGUNTAS_CURSO,
   pregunta(
     "ureasa-funcion",
     "patogenicidad",

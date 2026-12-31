@@ -102,6 +102,10 @@ Regla del proyecto: **solo entra material de dominio público, CC0 o CC BY**, pa
 
 Al usar material de los CDC hay que [citar la fuente, aclarar que no implica respaldo, no alterar el contenido e indicar que es gratuito en su sitio](https://www.cdc.gov/other/agencymaterials.html). Su logotipo no se puede usar.
 
+### Fuentes del curso de introducción
+
+El curso explica con palabras propias y cita de dónde sale cada idea. Las fuentes principales son el manual de Río Cuarto de la tabla anterior, [MedlinePlus en español](https://medlineplus.gov/spanish/), el [glosario del NHGRI](https://www.genome.gov/es/genetics-glossary), la [OMS](https://www.who.int/es/news-room/fact-sheets/detail/antimicrobial-resistance), la [Ley 841 de 2003](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=66168) para el papel del bacteriólogo en Colombia y artículos de revisión con DOI. La lista completa está en `packages/content/src/curso/fuentes.ts` y en la página de créditos.
+
 ### Solo como referencia o enlace
 
 | Recurso                                                                                           | Motivo                                                                                                                             |

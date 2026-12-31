@@ -38,6 +38,14 @@ export interface Progreso {
   readonly fichas: ReadonlyMap<string, Ficha>;
   readonly experiencia: number;
   readonly misiones: ReadonlySet<string>;
+  /** Niveles superados, jugando o con la demostración. */
+  readonly niveles: ReadonlySet<string>;
+  /** Misiones terminadas antes de que hubiera niveles: cuentan como completas. */
+  readonly completas: ReadonlySet<string>;
+  /** Lecciones del curso terminadas. */
+  readonly lecciones: ReadonlySet<string>;
+  /** Tarjetas conseguidas. Las ya respondidas también cuentan. */
+  readonly tarjetas: ReadonlySet<string>;
   readonly tutorial: boolean;
 }
 
@@ -48,6 +56,11 @@ export function calcularProgreso(
 ): Progreso {
   const fichas = new Map<string, Ficha>();
   const misiones = new Set<string>();
+  const niveles = new Set<string>();
+  const completas = new Set<string>();
+  const primerNivel = Math.min(...eventos.filter((e) => e.tipo === "nivel").map((e) => e.ocurrido));
+  const lecciones = new Set<string>();
+  const tarjetas = new Set<string>();
   const vistos = new Set<string>();
   let experiencia = 0;
   let tutorial = false;
@@ -73,16 +86,27 @@ export function calcularProgreso(
         acierto: e.acierto,
         tarjeta: card,
       });
+      tarjetas.add(e.preguntaId);
       experiencia += e.acierto ? 10 : 4;
+    } else if (e.tipo === "nivel") {
+      // Repetir un nivel es practicar: solo suma la primera vez.
+      if (!niveles.has(e.nivelId)) experiencia += e.jugada ? 20 : 5;
+      niveles.add(e.nivelId);
+    } else if (e.tipo === "leccion") {
+      if (!lecciones.has(e.leccionId)) experiencia += 10;
+      lecciones.add(e.leccionId);
+    } else if (e.tipo === "tarjetas") {
+      for (const id of e.ids) tarjetas.add(id);
     } else if (e.tipo === "mision") {
       experiencia += (e.jugada ? 80 : 20) + e.aciertosLaboratorio * 15;
       misiones.add(e.misionId);
+      if (e.ocurrido < primerNivel) completas.add(e.misionId);
     } else if (!tutorial) {
       experiencia += 30;
       tutorial = true;
     }
   }
-  return { fichas, experiencia, misiones, tutorial };
+  return { fichas, experiencia, misiones, niveles, completas, lecciones, tarjetas, tutorial };
 }
 
 const DIA = 86_400_000;
@@ -129,7 +153,7 @@ export function calcularDominio(
   });
 }
 
-/** Qué toca hoy: primero lo vencido más olvidado, luego preguntas nuevas. */
+/** Qué toca hoy: primero lo vencido más olvidado, luego lo que no se ha visto. */
 export function colaDeRepaso<P extends PreguntaMinima>(
   plan: Planificador,
   progreso: Progreso,

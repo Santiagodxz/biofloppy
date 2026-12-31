@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { GUION_TEMA } from "@/ui/guion-tema";
 import "./globals.css";
 
 const titulo = localFont({
@@ -26,6 +27,8 @@ const texto = localFont({
 const dato = localFont({
   src: "../../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2",
   variable: "--fuente-dato",
+  // Sin la letra de relleno ajustada: agrandaba los signos que le faltan, como µ.
+  adjustFontFallback: false,
   weight: "200 800",
   preload: false,
 });
@@ -45,7 +48,17 @@ export const viewport: Viewport = {
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${titulo.variable} ${texto.variable} ${dato.variable}`}>
+    <html
+      lang="es"
+      data-tema="oscuro"
+      // El guion puede cambiar el tema antes de que React llegue.
+      suppressHydrationWarning
+      className={`${titulo.variable} ${texto.variable} ${dato.variable}`}
+    >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: texto fijo, sin datos de nadie */}
+        <script dangerouslySetInnerHTML={{ __html: GUION_TEMA }} />
+      </head>
       <body>{children}</body>
     </html>
   );

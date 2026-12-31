@@ -7,13 +7,13 @@ import {
   BufferGeometry,
   CapsuleGeometry,
   CatmullRomCurve3,
-  Color,
   type Group,
   MathUtils,
   TubeGeometry,
+  type Vector2,
   Vector3,
 } from "three";
-import { crearCuerpo, crearFlagelos, crearHalo, desvio, RELOJ, TINTE } from "./materiales";
+import { crearCuerpo, crearFlagelos, crearHalo, crearOjo, desvio, RELOJ } from "./materiales";
 
 /** Lo que el personaje necesita saber en cada cuadro. */
 export interface LecturaMicrobio {
@@ -23,6 +23,8 @@ export interface LecturaMicrobio {
   impulso: number;
   herido: number;
   visible: number;
+  /** Ureasa encendida, de 0 a 1. */
+  ureasa?: number;
 }
 
 export type Forma = "floppy" | "helicobacter";
@@ -37,6 +39,7 @@ const FORMAS = {
     interior: "#6d28d9",
     borde: "#c4b5fd",
     flagelo: "#c4b5fd",
+    iris: "#4c1d95",
     largoFlagelo: 3.6,
     amplitud: 0.2,
     bases: [
@@ -56,6 +59,7 @@ const FORMAS = {
     interior: "#c21e5c",
     borde: "#ffa3c2",
     flagelo: "#ffc2d6",
+    iris: "#7a0f3d",
     largoFlagelo: 2.9,
     amplitud: 0.14,
     bases: [
@@ -136,7 +140,8 @@ export function Microbio({
       flagelos: geometriaFlagelos(f.bases),
       materiales: crearCuerpo(f),
       materialFlagelos: crearFlagelos(f.flagelo),
-      halo: crearHalo(f.interior, 0.55),
+      halo: crearHalo(f.interior, 0.42),
+      ojo: crearOjo(f.iris),
     };
   }, [f]);
 
@@ -147,6 +152,8 @@ export function Microbio({
       piezas.flagelos.dispose();
       piezas.materiales.cuerpo.dispose();
       piezas.materiales.nucleoide.dispose();
+      piezas.materiales.envoltura.dispose();
+      piezas.ojo.dispose();
       piezas.materialFlagelos.dispose();
       piezas.halo.dispose();
     },
@@ -178,6 +185,7 @@ export function Microbio({
     u.uCurva.value = MathUtils.damp(u.uCurva.value, -pendiente * 0.22, 8, dt);
     u.uHerido.value = MathUtils.damp(u.uHerido.value, l.herido, 9, dt);
     u.uVisible.value = l.visible;
+    u.uUreasa.value = MathUtils.damp(u.uUreasa.value, l.ureasa ?? 0, 6, dt);
 
     m.fase += dt * (2.2 + l.impulso * 26);
     const v = piezas.materialFlagelos.uniforms;
@@ -199,6 +207,9 @@ export function Microbio({
       m.parpadeo -= dt;
       if (m.parpadeo < -0.13) m.parpadeo = 2.4 + ((RELOJ.value * 7.3) % 2.5);
       ojos.current.scale.x = m.parpadeo < 0 ? 0.12 : 1;
+      // Mira hacia donde va a girar.
+      const mirada = piezas.ojo.uniforms.uMirada?.value as Vector2 | undefined;
+      mirada?.set(l.impulso * 0.16, MathUtils.clamp(delta * 0.5, -0.45, 0.45));
       ojos.current.visible = l.visible > 0.5;
     }
   });
@@ -227,18 +238,17 @@ export function Microbio({
         frustumCulled={false}
         renderOrder={4}
       />
+      <mesh
+        geometry={piezas.capsula}
+        material={piezas.materiales.envoltura}
+        frustumCulled={false}
+        renderOrder={5}
+      />
       <group ref={ojos}>
         {[separacion, -separacion].map((y) => (
-          <group key={y} position={[0, y, 0]}>
-            <mesh renderOrder={5}>
-              <sphereGeometry args={[f.radio * 0.4, 20, 16]} />
-              <meshBasicMaterial color="#f8f5ff" />
-            </mesh>
-            <mesh position={[f.radio * 0.13, 0, f.radio * 0.27]} renderOrder={6}>
-              <sphereGeometry args={[f.radio * 0.2, 14, 12]} />
-              <meshBasicMaterial color={new Color(TINTE.noche)} />
-            </mesh>
-          </group>
+          <mesh key={y} position={[0, y, 0]} material={piezas.ojo} renderOrder={6}>
+            <sphereGeometry args={[f.radio * 0.5, 28, 20]} />
+          </mesh>
         ))}
       </group>
     </group>

@@ -1,28 +1,34 @@
 "use client";
 
-import { PISTAS, PREGUNTAS } from "@biofloppy/content";
+import { PISTAS, TARJETAS } from "@biofloppy/content";
+import type { Actividad } from "@biofloppy/learning";
 import { useMemo, useState } from "react";
 import { TOTAL_LABORATORIO } from "@/features/laboratorio/Laboratorio";
+import { estaConseguida } from "@/features/niveles/niveles";
 import { useProgreso } from "@/features/progreso/progreso";
-import { Preguntas } from "@/features/repaso/Preguntas";
+import { Emparejar } from "@/features/tarjetas/Emparejar";
+import { Sesion } from "@/features/tarjetas/Sesion";
 import { Boton, Enlace } from "@/ui/Boton";
 import { Cabecera } from "@/ui/Cabecera";
 import type { FinRecorrido } from "./Recorrido";
 
+/** Las ideas que unen el recorrido con el laboratorio. */
 const PRIMERAS = [
-  "moco-paso",
   "ureasa-rapida-color",
-  "baba-lewis",
+  "moco-paso",
   "gram-negativa-pierde",
+  "baba-lewis",
   "ibp-falso-negativo",
 ];
 
 export function Cierre({ recorrido, aciertos }: { recorrido: FinRecorrido; aciertos: number }) {
-  const { persistente } = useProgreso();
-  const [fase, setFase] = useState<"resumen" | "preguntas" | "fin">("resumen");
-  const [bien, setBien] = useState(0);
-  const preguntas = useMemo(
-    () => PRIMERAS.flatMap((id) => PREGUNTAS.find((p) => p.id === id) ?? []),
+  const { progreso, persistente } = useProgreso();
+  const [fase, setFase] = useState<"unir" | "resumen" | "tarjetas" | "fin">("unir");
+  const [resultado, setResultado] = useState({ bien: 0, total: 0 });
+  // Se fija al empezar: guardar respuestas no debe cambiar la serie.
+  const [serie, setSerie] = useState<readonly Actividad[]>([]);
+  const parejas = useMemo(
+    () => PISTAS.map((p) => ({ id: p.recorrido, a: p.recorrido, b: p.laboratorio })),
     [],
   );
   const datos = [
@@ -34,33 +40,31 @@ export function Cierre({ recorrido, aciertos }: { recorrido: FinRecorrido; acier
       : []),
     { nombre: "Laboratorio, al primer intento", valor: `${aciertos} de ${TOTAL_LABORATORIO}` },
   ];
+  const mias = PRIMERAS.filter((id) =>
+    TARJETAS.some((t) => t.id === id && estaConseguida(progreso, t)),
+  );
   return (
-    <div data-tema="claro" className="min-h-dvh bg-fondo text-texto">
+    <div className="min-h-dvh">
       <Cabecera />
       <main className="mx-auto max-w-3xl px-5 pt-6 pb-20 sm:px-8">
-        {fase === "resumen" && (
+        {fase === "unir" && (
           <div className="aparecer">
             <h1 className="text-4xl font-bold sm:text-5xl">Tus armas te delataron</h1>
-            <p className="mt-4 max-w-prose text-lg text-suave">
-              Lo que te mantuvo con vida en el estómago es lo mismo que permitió encontrarte.
+            <p className="mt-4 mb-7 max-w-prose text-lg text-suave">
+              Lo que te mantuvo con vida es lo mismo que permitió encontrarte. Une cada cosa que
+              hiciste con la pista que dejó.
             </p>
-            <table className="mt-8 w-full border-collapse text-left">
-              <thead>
-                <tr className="border-linea border-b-2 text-sm text-suave">
-                  <th className="w-1/2 py-2 pr-5 font-semibold">En el recorrido</th>
-                  <th className="py-2 font-semibold">En el laboratorio</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PISTAS.map((p) => (
-                  <tr key={p.recorrido} className="border-linea border-b align-top">
-                    <td className="py-3.5 pr-5">{p.recorrido}</td>
-                    <td className="py-3.5">{p.laboratorio}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-4">
+            <Emparejar
+              parejas={parejas}
+              encabezados={["En el recorrido", "En el laboratorio"]}
+              alTerminar={() => setFase("resumen")}
+            />
+          </div>
+        )}
+        {fase === "resumen" && (
+          <div className="aparecer">
+            <h1 className="text-4xl font-bold sm:text-5xl">Caso cerrado</h1>
+            <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-4">
               {datos.map((d) => (
                 <div key={d.nombre}>
                   <dt className="text-sm text-suave">{d.nombre}</dt>
@@ -70,18 +74,25 @@ export function Cierre({ recorrido, aciertos }: { recorrido: FinRecorrido; acier
             </dl>
             <h2 className="mt-12 text-2xl font-bold">Que no se te olvide</h2>
             <p className="mt-2 max-w-prose text-suave">
-              Cinco preguntas. Lo que falles volverá antes, y lo que domines, más tarde.
+              Un repaso corto con {mias.length} de tus tarjetas. Las que no recuerdes volverán
+              pronto; las que domines, más tarde.
             </p>
-            <Boton className="mt-5" onClick={() => setFase("preguntas")}>
-              Responder ahora
+            <Boton
+              className="mt-5"
+              onClick={() => {
+                setSerie(mias.map((id) => ({ tipo: "voltear", id })));
+                setFase("tarjetas");
+              }}
+            >
+              Repasar ahora
             </Boton>
           </div>
         )}
-        {fase === "preguntas" && (
-          <Preguntas
-            preguntas={preguntas}
-            alTerminar={(n) => {
-              setBien(n);
+        {fase === "tarjetas" && (
+          <Sesion
+            actividades={serie}
+            alTerminar={(r) => {
+              setResultado(r);
               setFase("fin");
             }}
           />
@@ -89,12 +100,12 @@ export function Cierre({ recorrido, aciertos }: { recorrido: FinRecorrido; acier
         {fase === "fin" && (
           <div className="aparecer">
             <h1 className="text-4xl font-bold">
-              {bien} de {preguntas.length}
+              Recordaste {resultado.bien} de {resultado.total}
             </h1>
             <p className="mt-4 max-w-prose text-lg text-suave">
-              {bien === preguntas.length
+              {resultado.bien === resultado.total
                 ? "Lo tienes. El repaso de los próximos días decidirá si se queda."
-                : "Las que fallaste ya están en tu repaso."}
+                : "Las que no recordaste ya están en tu repaso."}
             </p>
             {!persistente && (
               <p className="mt-4 max-w-prose text-safranina">
@@ -103,9 +114,9 @@ export function Cierre({ recorrido, aciertos }: { recorrido: FinRecorrido; acier
               </p>
             )}
             <div className="mt-7 flex flex-wrap gap-3">
-              <Enlace href="/progreso">Ver mi progreso</Enlace>
-              <Enlace href="/repaso" tono="borde">
-                Seguir repasando
+              <Enlace href="/tarjetas">Ver mis tarjetas</Enlace>
+              <Enlace href="/progreso" tono="borde">
+                Ver mi progreso
               </Enlace>
               <Enlace href="/mapa" tono="texto">
                 Volver al mapa

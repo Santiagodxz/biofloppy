@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 90_000,
   expect: { timeout: 15_000 },
+  // Cada prueba abre su propia página: pueden repartirse entre procesos.
+  fullyParallel: true,
   forbidOnly: enCi,
   retries: enCi ? 1 : 0,
   workers: enCi ? 1 : 3,

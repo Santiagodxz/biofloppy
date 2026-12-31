@@ -1,19 +1,25 @@
 import { CASO_ESTOMAGO, LEYENDA_RECEPTOR, MICROBIOS, PASOS_GRAM, PISTAS } from "@biofloppy/content";
 import type { Metadata } from "next";
+import { Anadir } from "@/features/tarjetas/Anadir";
 import { AvisoBorrador } from "@/ui/AvisoBorrador";
-import { Enlace } from "@/ui/Boton";
 import { Cabecera } from "@/ui/Cabecera";
 import { Fuentes } from "@/ui/Fuentes";
 import { Texto } from "@/ui/Texto";
 
 export const metadata: Metadata = { title: "Modo estudio: estómago" };
 
-const CLAVES = [CASO_ESTOMAGO.muestra, CASO_ESTOMAGO.suspension, CASO_ESTOMAGO.informe];
+const CLAVES = [
+  CASO_ESTOMAGO.muestra,
+  CASO_ESTOMAGO.medicacion,
+  CASO_ESTOMAGO.reaccion,
+  CASO_ESTOMAGO.lecturaGram,
+  CASO_ESTOMAGO.informe,
+];
 
 export default function Pagina() {
   const microbio = MICROBIOS.find((m) => m.id === "helicobacter-pylori");
   return (
-    <div data-tema="claro" className="min-h-dvh bg-fondo text-texto">
+    <div className="min-h-dvh">
       <Cabecera />
       <main className="mx-auto max-w-3xl px-5 pt-8 pb-20 sm:px-8">
         <h1 className="text-4xl font-bold sm:text-5xl">
@@ -80,7 +86,10 @@ export default function Pagina() {
                     {p.reactivo}
                   </th>
                   <td className="dato py-3 pr-4 whitespace-nowrap">{p.segundos} s</td>
-                  <td className="py-3 pr-4">{p.funcion}</td>
+                  <td className="py-3 pr-4">
+                    {p.funcion}
+                    <span className="mt-1 block text-suave">{p.descripcion}</span>
+                  </td>
                   <td className="py-3 pr-4">{p.efectoPositivo}</td>
                   <td className="py-3">{p.efectoNegativo}</td>
                 </tr>
@@ -91,26 +100,23 @@ export default function Pagina() {
         <Fuentes ids={["reynoso-gram"]} />
 
         <h2 className="mt-14 text-3xl font-bold">Decisiones del caso</h2>
-        {CLAVES.map((d) => {
-          const buena = d.opciones.find((o) => o.acierto);
-          return (
-            <section key={d.id} className="border-linea border-b py-6">
-              <h3 className="text-xl font-bold">
-                <Texto>{d.pregunta}</Texto>
-              </h3>
-              <p className="mt-3 max-w-prose">
-                <strong>
-                  <Texto>{buena?.texto ?? ""}</Texto>
-                </strong>{" "}
-                <Texto>{buena?.respuesta ?? ""}</Texto>
-              </p>
-              <Fuentes ids={d.fuentes} />
-            </section>
-          );
-        })}
-        <Enlace href="/repaso" className="mt-10">
-          Comprobar lo aprendido
-        </Enlace>
+        {CLAVES.map((d) => (
+          <section key={d.id} className="border-linea border-b py-6">
+            <h3 className="text-xl font-bold">{d.titulo}</h3>
+            <p className="mt-3 max-w-prose">
+              <strong>
+                <Texto>{d.solucion}</Texto>
+              </strong>{" "}
+              <Texto>{d.explicacion}</Texto>
+            </p>
+            <Fuentes ids={d.fuentes} />
+          </section>
+        ))}
+        <h2 className="mt-14 text-3xl font-bold">Para repasar</h2>
+        <p className="mt-3 mb-5 max-w-prose">
+          Todo lo anterior está resumido en tarjetas. Añádelas y vuelve a ellas cada pocos días.
+        </p>
+        <Anadir />
       </main>
     </div>
   );

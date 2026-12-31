@@ -94,13 +94,13 @@ biofloppy/
 │     ├─ public/modelos/   modelo 3D del cuerpo
 │     └─ src/
 │        ├─ app/           rutas
-│        ├─ features/      mapa, placa, mision, laboratorio, repaso, progreso
+│        ├─ features/      curso, mapa, placa, mision, laboratorio, repaso, progreso
 │        ├─ render/        escenas, shaders y personajes en R3F
 │        └─ ui/            componentes y tokens de diseño
 ├─ packages/
 │  ├─ sim/                 reglas del juego, sin dependencias de pantalla
 │  ├─ learning/            FSRS, dominio y eventos
-│  └─ content/             esquemas Zod, microbios, casos, preguntas, fuentes
+│  └─ content/             esquemas Zod, curso, microbios, casos, tarjetas, fuentes
 ├─ tools/
 │  └─ modelos/             convierte los modelos anatómicos originales
 ├─ supabase/               fase 3: migraciones y pruebas de permisos
@@ -148,10 +148,29 @@ const Pregunta = z.object({
 });
 ```
 
+### El curso
+
+Un módulo es un archivo de `packages/content/src/curso/`. Cada lección trae sus ideas, sus términos, su práctica y su tarjeta, así que añadir una no exige tocar la interfaz. La práctica es una unión discriminada: `clasificar`, `ordenar`, `emparejar`, `senalar` o `simulador`. Solo un simulador nuevo necesita un componente, en `features/curso/simuladores/`.
+
+Las figuras se nombran desde el contenido y se dibujan en SVG con código. TypeScript no compila si falta una.
+
+| Ruta               | Qué muestra                       |
+| ------------------ | --------------------------------- |
+| `/curso`           | Los ocho módulos y el avance      |
+| `/curso/[leccion]` | Una lección, generada al compilar |
+| `/curso/glosario`  | Todos los términos, con buscador  |
+
+### Reglas que se comprueban solas
+
 Las pruebas **fallan** si una pregunta no tiene fuente, si un recurso gráfico no declara licencia o si la licencia no está en la lista permitida. La página de créditos se genera a partir de esos mismos datos.
+
+## Tema oscuro y claro
+
+El oscuro es el predeterminado. La elección se guarda en el navegador y un guion mínimo la aplica antes de pintar, para que no haya destello. Los colores son variables CSS bajo `[data-tema]`: una zona puede fijar el suyo, y así las escenas y las ilustraciones quedan oscuras en ambos temas.
 
 ## Motor de aprendizaje
 
+- **Con qué actividad:** `armarSesion` reparte los conceptos del día entre voltear, unir y ordenar. La opción múltiple aparece como mucho cada cinco.
 - **Cuándo repasar:** FSRS-7 calcula para cada tarjeta la probabilidad de recordarla y programa el repaso.
 - **Dominio de un tema:** probabilidad media de recuerdo de sus tarjetas, multiplicada por la fracción del tema ya vista. Una respuesta fallada vale cero hasta que se acierta. Es explicable y no se infla por jugar mucho.
 - **Medición:** cada pregunta registra el canal donde se enseñó. Permite comparar lo aprendido jugando con lo aprendido leyendo.
@@ -218,13 +237,15 @@ Metas propias. Medidas el 30 de diciembre de 2026 en un portátil con gráficos 
 
 | Medida                            | Meta                        | Medido      |
 | --------------------------------- | --------------------------- | ----------- |
-| Portátil con gráficos integrados  | 60 cuadros por segundo      | 65          |
+| Portátil con gráficos integrados  | 60 cuadros por segundo      | De 56 a 66  |
 | Android de gama media             | 30 o más                    | Sin medir   |
 | JavaScript de la portada          | menos de 200 KB comprimidos | 146 KB      |
 | JavaScript del 3D, cargado aparte | menos de 600 KB comprimidos | Unos 400 KB |
 | Modelos del mapa                  | menos de 3 MB               | 345 KB      |
 
 Hay tres niveles de calidad gráfica que se ajustan solos según el rendimiento medido.
+
+El ruido de los tejidos se calcula una sola vez, al abrir la escena, y se guarda en dos texturas que se repiten (`render/texturas.ts`). Los shaders las leen en lugar de calcularlo en cada píxel. Los bordes se suavizan con FXAA: en una gráfica integrada AMD a 1440 × 860, el multimuestreo costaba unos 7 ms por cuadro y sin él la escena se mantiene cerca de 60 cuadros por segundo. Si el equipo no llega a 56, el juego dibuja menos píxeles y los amplía.
 
 Accesibilidad con WCAG 2.2 nivel AA como referencia: todo se maneja con teclado, respeto a la preferencia de movimiento reducido, información nunca transmitida solo por color y modo estudio equivalente sin 3D. Una prueba automática (`pnpm e2e`) revisa todas las pantallas. Los controles reasignables quedan para la fase 2.
 

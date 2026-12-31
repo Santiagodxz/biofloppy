@@ -50,6 +50,11 @@ export const CONTROLES: readonly Vec[] = [
   { x: 0, y: NIVEL.inicioEpitelio + 2 },
 ];
 
+/** Los tres niveles del recorrido y el punto de control donde empieza cada uno. */
+export type Tramo = 0 | 1 | 2;
+const INICIO_TRAMO = [0, 1, 3] as const;
+const TRAMO_DE: Record<Zona, Tramo> = { luz: 0, moco: 1, epitelio: 2 };
+
 export interface Canal {
   readonly id: number;
   readonly x: number;
@@ -100,6 +105,8 @@ export interface EstadoEstomago {
   readonly phLocal: number;
   readonly fluidez: number;
   readonly zona: Zona;
+  /** Nivel más hondo alcanzado. No retrocede aunque se vuelva a subir. */
+  readonly tramo: Tramo;
   readonly control: number;
   readonly proteccion: number;
   readonly ureasTomadas: ReadonlySet<number>;
@@ -118,6 +125,7 @@ export interface EstadoEstomago {
 
 export type EventoEstomago =
   | { readonly tipo: "zona"; readonly zona: Zona }
+  | { readonly tipo: "tramo_superado"; readonly tramo: Tramo }
   | { readonly tipo: "ureasa" }
   | { readonly tipo: "canal_cerrado" }
   | { readonly tipo: "urea_recogida"; readonly id: number }
@@ -236,9 +244,10 @@ export function corrienteEn(nivel: NivelEstomago, p: Vec, tic: number): Vec {
   return { x: 0, y };
 }
 
-export function crearEstomago(semilla: number): EstadoEstomago {
+export function crearEstomago(semilla: number, tramo: Tramo = 0): EstadoEstomago {
   const nivel = crearNivelEstomago(semilla);
-  const pos = CONTROLES[0] as Vec;
+  const control = INICIO_TRAMO[tramo];
+  const pos = CONTROLES[control] as Vec;
   const ph = phEn(nivel, pos, 0);
   return {
     nivel,
@@ -255,8 +264,9 @@ export function crearEstomago(semilla: number): EstadoEstomago {
     phMedio: ph,
     phLocal: ph,
     fluidez: 1,
-    zona: "luz",
-    control: 0,
+    zona: zonaEn(pos.y),
+    tramo,
+    control,
     proteccion: 2,
     ureasTomadas: new Set(),
     anclados: [],
@@ -390,8 +400,10 @@ export function pasoEstomago(
   }
   const zonaNueva = zonaEn(pos.y);
   if (zonaNueva !== e.zona) eventos.push({ tipo: "zona", zona: zonaNueva });
+  const tramo = Math.max(e.tramo, TRAMO_DE[zonaNueva]) as Tramo;
+  if (tramo > e.tramo) eventos.push({ tipo: "tramo_superado", tramo: e.tramo });
   const terminado = anclados.length >= NIVEL.anclajesNecesarios;
-  if (terminado) eventos.push({ tipo: "victoria" });
+  if (terminado) eventos.push({ tipo: "tramo_superado", tramo }, { tipo: "victoria" });
 
   const [, siguiente] = azar(e.azar);
   return {
@@ -411,6 +423,7 @@ export function pasoEstomago(
       phLocal,
       fluidez,
       zona: zonaNueva,
+      tramo,
       control,
       proteccion,
       ureasTomadas,
@@ -423,4 +436,52 @@ export function pasoEstomago(
     },
     eventos,
   };
+}
+
+/** Qué conviene hacer ahora mismo. La interfaz lo convierte en una frase. */
+export type Consejo =
+  | "protegete"
+  | "busca_urea"
+  | "baja"
+  | "ablanda"
+  | "espera"
+  | "avanza"
+  | "busca_receptor"
+  | "adhierete"
+  | "otro_receptor";
+
+export function consejoEstomago(e: EstadoEstomago): Consejo {
+  if (e.zona === "epitelio") {
+    const cerca = e.nivel.receptores.find((r) => r.id === e.receptorCerca);
+    if (!cerca) return "busca_receptor";
+    return cerca.lewisB ? "adhierete" : "otro_receptor";
+  }
+  const { pos, nivel } = e;
+  if (e.urea < 12 && e.phMedio < PH_CIERRE_UREI) return "busca_urea";
+  const enPeligro = nivel.canales.some(
+    (c) =>
+      Math.abs(pos.x - c.x) < c.mitad + 2.2 &&
+      pos.y < c.arriba + 3 &&
+      pos.y > c.abajo - 1 &&
+      fuerzaCanal(c, e.tic) + avisoCanal(c, e.tic) > 0.15,
+  );
+  if (enPeligro && e.nube < 0.6) return "espera";
+  if (e.zona === "moco") return e.fluidez < 0.6 ? "ablanda" : "avanza";
+  return e.phLocal < 4 ? "protegete" : "baja";
+}
+
+/** Punto al que lleva la flecha guía, o null si ya está al alcance. */
+export function metaEstomago(e: EstadoEstomago): Vec | null {
+  const { pos, nivel } = e;
+  const cercano = <T extends Vec>(lista: readonly T[]): T | null =>
+    [...lista].sort((a, b) => distancia(a, pos) - distancia(b, pos))[0] ?? null;
+  if (e.zona === "epitelio") {
+    const r = cercano(nivel.receptores.filter((x) => x.lewisB && !e.anclados.includes(x.id)));
+    return r && distancia(r, pos) > NIVEL.alcanceReceptor ? r : null;
+  }
+  if (consejoEstomago(e) === "busca_urea") {
+    const u = cercano(nivel.ureas.filter((x) => !e.ureasTomadas.has(x.id)));
+    if (u && distancia(u, pos) < 26) return u;
+  }
+  return { x: pos.x * 0.6, y: pos.y - 20 };
 }

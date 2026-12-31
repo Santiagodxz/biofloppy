@@ -46,6 +46,10 @@ Si ese último punto falla, se corrige la mecánica antes de seguir.
 
 **Estado al 30 de diciembre de 2026:** construida. Se completa con teclado y se probaron los controles con ratón y táctiles en un navegador. Cumple la meta de rendimiento en un portátil.
 
+**Ampliación del 31 de diciembre de 2026:** niveles explicados con ruta, consejo y flecha; 27 tarjetas ilustradas; laboratorio con actividades manuales en lugar de opciones; y gráficos nuevos en las cuatro escenas.
+
+**Curso de introducción, 31 de diciembre de 2026:** 8 módulos y 30 lecciones desde cero, cada una con práctica y tarjeta; glosario de 139 términos; 57 tarjetas en total; tema oscuro por defecto con cambio a claro.
+
 Faltan tres cosas que necesitan personas y equipos reales:
 
 - Probarla en un Android de gama media.
@@ -88,15 +92,15 @@ Orden: intestino, sangre, pulmón, ganglio, hígado, sistema nervioso. Cubren pa
 
 ## Riesgos
 
-| Riesgo                                                    | Cómo se controla                                                      |
-| --------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Errores científicos.** El más grave: enseñar algo falso | Fuente obligatoria y aprobación de un docente. Sin eso, no se publica |
-| Que sea bonito pero no enseñe                             | La fase 1 se evalúa por lo que se aprende, no por cómo se ve          |
-| Que sea un examen disfrazado                              | La mecánica usa el concepto; las preguntas van después                |
-| Rendimiento en equipos modestos                           | Metas desde la fase 1, calidad ajustable y modo estudio               |
-| Licencias                                                 | Lista de licencias permitidas y verificación automática               |
-| Alcance demasiado grande                                  | Una región terminada antes de empezar la siguiente                    |
-| Datos de menores                                          | Modo invitado y datos mínimos                                         |
+| Riesgo                                                    | Cómo se controla                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Errores científicos.** El más grave: enseñar algo falso | Fuente obligatoria y aprobación de un docente. Sin eso, no se publica          |
+| Que sea bonito pero no enseñe                             | La fase 1 se evalúa por lo que se aprende, no por cómo se ve                   |
+| Que sea un examen disfrazado                              | La mecánica usa el concepto; se repasa con tarjetas y casi sin opción múltiple |
+| Rendimiento en equipos modestos                           | Metas desde la fase 1, calidad ajustable y modo estudio                        |
+| Licencias                                                 | Lista de licencias permitidas y verificación automática                        |
+| Alcance demasiado grande                                  | Una región terminada antes de empezar la siguiente                             |
+| Datos de menores                                          | Modo invitado y datos mínimos                                                  |
 
 ## Cómo se trabaja
 

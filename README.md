@@ -2,7 +2,7 @@
 
 Plataforma de aprendizaje de microbiología y bioanálisis en forma de juego. Recorres el cuerpo humano como un microorganismo y después, en el laboratorio, te toca identificarlo.
 
-**Estado:** la primera misión, el estómago con _Helicobacter pylori_, se juega de principio a fin. El contenido científico tiene fuentes, pero sigue como borrador hasta que lo revise una persona docente.
+**Estado:** el curso de introducción está completo y la primera misión, el estómago con _Helicobacter pylori_, se juega de principio a fin. El contenido científico tiene fuentes, pero sigue como borrador hasta que lo revise una persona docente.
 
 ## La idea en una frase
 
@@ -10,11 +10,14 @@ Lo que haces como microbio en el cuerpo es la evidencia que luego interpretas co
 
 ## Qué hay hoy
 
+- Curso de introducción desde cero: 8 módulos y 30 lecciones cortas, cada una con una práctica y una tarjeta. Incluye un glosario de 139 términos.
 - Mapa 3D del cuerpo con nueve regiones. El estómago está abierto; las demás, en preparación.
 - Tutorial en una placa de Petri: nado sin inercia y quimiotaxis.
 - Recorrido por el estómago: ácido, moco, epitelio, ureasa y adhesión con BabA.
 - Laboratorio del mismo caso: muestra, fase preanalítica, ureasa rápida, tinción de Gram e informe.
-- 27 preguntas con repaso espaciado y panel de dominio por tema.
+- Niveles explicados paso a paso, con ruta, consejo y flecha durante la partida.
+- 57 tarjetas ilustradas que se ganan en el curso y jugando, con repaso espaciado y panel de dominio por tema.
+- Tema oscuro, con botón para pasar al claro.
 - Modo estudio en texto, sin 3D. Teclado, ratón y pantalla táctil.
 - Sin cuenta: el progreso se guarda en el navegador y se puede descargar o borrar.
 
@@ -32,7 +35,7 @@ Abre <http://localhost:3000>.
 | Comando      | Qué hace                                                        |
 | ------------ | --------------------------------------------------------------- |
 | `pnpm check` | Estilo, tipos y pruebas de las reglas, el contenido y el repaso |
-| `pnpm e2e`   | Misión completa, controles y accesibilidad en un navegador real |
+| `pnpm e2e`   | Curso, misión, controles y accesibilidad en un navegador real   |
 | `pnpm build` | Compilación de producción                                       |
 
 En Windows, `pnpm e2e` usa el Edge instalado. Para usar Chrome: `NAVEGADOR=chrome`.
@@ -43,7 +46,7 @@ En Windows, `pnpm e2e` usa el Edge instalado. Para usar Chrome: `NAVEGADOR=chrom
 | ------------------- | --------------------------------------------------------- |
 | `apps/web`          | Aplicación Next.js: páginas, escenas 3D e interfaz        |
 | `packages/sim`      | Reglas del juego, sin pantalla ni dependencias            |
-| `packages/content`  | Casos, preguntas, microbios y fuentes, validados con Zod  |
+| `packages/content`  | Curso, casos, tarjetas y fuentes, validados con Zod       |
 | `packages/learning` | Repaso espaciado (FSRS), dominio y guardado local         |
 | `tools/modelos`     | Genera el modelo 3D del cuerpo a partir de sus originales |
 

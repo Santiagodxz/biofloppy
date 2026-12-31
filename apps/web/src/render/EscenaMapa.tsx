@@ -4,7 +4,15 @@ import { REGIONES } from "@biofloppy/content";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type ComponentRef, useEffect, useMemo, useRef } from "react";
-import { Box3, MathUtils, Mesh, type PerspectiveCamera, type ShaderMaterial, Vector3 } from "three";
+import {
+  Box3,
+  MathUtils,
+  Mesh,
+  type PerspectiveCamera,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from "three";
 import { crearMembrana, RELOJ } from "./materiales";
 
 const MODELO = "/modelos/cuerpo.glb";
@@ -25,6 +33,43 @@ const COLORES: Record<string, [interior: string, borde: string]> = {
   esofago: ["#7a3a12", "#f5b04c"],
   estomago: ["#b05a08", "#ffd08a"],
 };
+
+/** Fondo de la consulta: luz detrás del cuerpo y una retícula de medida que se pierde hacia los bordes. */
+function Fondo() {
+  const { size } = useThree();
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: { uTiempo: RELOJ, uMedida: { value: new Vector2(1, 1) } },
+        vertexShader:
+          "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }",
+        fragmentShader: /* glsl */ `
+uniform float uTiempo; uniform vec2 uMedida; varying vec2 vUv;
+void main(){
+  vec2 p = (vUv - .5) * uMedida / uMedida.y;
+  float d = length(p * vec2(1.15, .9)), dentro = smoothstep(.56, .12, d);
+  vec3 c = mix(vec3(.0033, .0021, .0070), vec3(.052, .020, .125), dentro * dentro);
+  vec2 q = p * 14., k = abs(fract(q - .5) - .5) / fwidth(q);
+  vec2 q5 = p * 2.8, k5 = abs(fract(q5 - .5) - .5) / fwidth(q5);
+  float fina = 1. - min(min(k.x, k.y), 1.), gruesa = 1. - min(min(k5.x, k5.y), 1.);
+  float barrido = exp(-pow((p.y - .62 + fract(uTiempo * .07) * 1.24) * 9., 2.));
+  c += vec3(.10, .06, .24) * (fina * .22 + gruesa * .34) * dentro * (1. + barrido * 2.2);
+  c += vec3(.05, .025, .12) * barrido * dentro * .5;
+  gl_FragColor = vec4(c, 1.);
+  #include <colorspace_fragment>
+}`,
+      }),
+    [],
+  );
+  (material.uniforms.uMedida?.value as Vector2 | undefined)?.set(size.width, size.height);
+  return (
+    <mesh material={material} frustumCulled={false} renderOrder={-20} raycast={() => null}>
+      <planeGeometry />
+    </mesh>
+  );
+}
 
 export function EscenaMapa({
   region,
@@ -86,6 +131,7 @@ export function EscenaMapa({
               grano: 3,
               escribeProfundidad: true,
               dobleCara: malla.name === "esofago" || malla.name === "estomago",
+              reflejo: 0.5,
             }),
           };
         }),
@@ -163,7 +209,7 @@ export function EscenaMapa({
     for (const o of organos) {
       const u = (o.material as ShaderMaterial).uniforms;
       const elegido = o.region === region;
-      const visible = (elegido ? 1.5 : 0.3) * (elegido || !zoom ? 1 : salida);
+      const visible = (elegido ? 1.5 : 0.42) * (elegido || !zoom ? 1 : salida);
       if (u.uVisible) u.uVisible.value = MathUtils.damp(u.uVisible.value, visible, 6, dt);
       if (u.uBrillo)
         u.uBrillo.value = MathUtils.damp(
@@ -192,6 +238,7 @@ export function EscenaMapa({
 
   return (
     <>
+      <Fondo />
       <OrbitControls
         ref={controles}
         enabled={!zoom}
