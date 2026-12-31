@@ -4,6 +4,8 @@ Plataforma de aprendizaje de microbiología y bioanálisis en forma de juego. Re
 
 **Estado:** el curso de introducción está completo y la primera misión, el estómago con _Helicobacter pylori_, se juega de principio a fin. El contenido científico tiene fuentes, pero sigue como borrador hasta que lo revise una persona docente.
 
+**Pruébala:** <https://santiagodxz.github.io/biofloppy/>
+
 ## La idea en una frase
 
 Lo que haces como microbio en el cuerpo es la evidencia que luego interpretas como profesional en el laboratorio: si sobreviviste al estómago gracias a la ureasa, la prueba de ureasa será la que te delate.
@@ -32,11 +34,12 @@ pnpm dev
 
 Abre <http://localhost:3000>.
 
-| Comando      | Qué hace                                                        |
-| ------------ | --------------------------------------------------------------- |
-| `pnpm check` | Estilo, tipos y pruebas de las reglas, el contenido y el repaso |
-| `pnpm e2e`   | Curso, misión, controles y accesibilidad en un navegador real   |
-| `pnpm build` | Compilación de producción                                       |
+| Comando            | Qué hace                                                        |
+| ------------------ | --------------------------------------------------------------- |
+| `pnpm check`       | Estilo, tipos y pruebas de las reglas, el contenido y el repaso |
+| `pnpm e2e`         | Curso, misión, controles y accesibilidad en un navegador real   |
+| `pnpm build`       | Compilación de producción                                       |
+| `pnpm build:pages` | Versión estática para GitHub Pages, en `apps/web/out`           |
 
 En Windows, `pnpm e2e` usa el Edge instalado. Para usar Chrome: `NAVEGADOR=chrome`.
 
