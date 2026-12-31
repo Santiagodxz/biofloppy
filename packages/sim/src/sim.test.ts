@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTROLES,
+  consejoEstomago,
   crearEstomago,
   crearPlaca,
   type EstadoEstomago,
   type EventoEstomago,
   type EventoPlaca,
+  metaEstomago,
   NIVEL,
   PASO,
   pasoEstomago,
@@ -121,6 +123,41 @@ describe("estómago", () => {
     expect(r.eventos.some((v) => v.tipo === "lisis")).toBe(true);
     expect(r.estado.pos).toEqual(CONTROLES[2]);
     expect(r.estado.integridad).toBe(100);
+  });
+
+  it("cada nivel se supera una vez y se puede empezar desde cualquiera", () => {
+    for (const inicio of [0, 1, 2] as const) {
+      const { e, eventos } = correr(crearEstomago(5, inicio), 300, pilotoEstomago);
+      expect(e.terminado).toBe(true);
+      const superados = eventos.flatMap((v) => (v.tipo === "tramo_superado" ? [v.tramo] : []));
+      expect(superados).toEqual([0, 1, 2].slice(inicio));
+    }
+  });
+
+  it("volver al nivel anterior tras una lisis no lo hace repetir", () => {
+    const e = { ...crearEstomago(1, 1), pos: { x: 0, y: NIVEL.inicioMoco - 0.01 } };
+    const { eventos } = correr(e, 2, () => ({ x: 0, y: 1, accion: true }));
+    const vuelta = correr({ ...e, tramo: 1 }, 2, () => ABAJO);
+    expect([...eventos, ...vuelta.eventos].some((v) => v.tipo === "tramo_superado")).toBe(false);
+  });
+
+  it("el consejo y la flecha llevan a la meta de cada momento", () => {
+    const e = crearEstomago(1);
+    expect(consejoEstomago(e)).toBe("protegete");
+    expect(consejoEstomago({ ...e, phLocal: 6 })).toBe("baja");
+    expect(consejoEstomago({ ...e, urea: 3 })).toBe("busca_urea");
+    const meta = metaEstomago(e);
+    expect(meta && meta.y < e.pos.y).toBe(true);
+    const enMoco = { ...e, zona: "moco" as const, pos: { x: 0, y: -64 }, fluidez: 0.1 };
+    expect(consejoEstomago(enMoco)).toBe("ablanda");
+    const bueno = e.nivel.receptores.find((r) => r.lewisB);
+    const malo = e.nivel.receptores.find((r) => !r.lewisB);
+    if (!bueno || !malo) throw new Error("faltan receptores");
+    const abajo = { ...e, zona: "epitelio" as const, pos: { x: 0, y: -172 } };
+    expect(consejoEstomago(abajo)).toBe("busca_receptor");
+    expect(e.nivel.receptores.some((r) => r.lewisB && r === metaEstomago(abajo))).toBe(true);
+    expect(consejoEstomago({ ...abajo, receptorCerca: bueno.id })).toBe("adhierete");
+    expect(consejoEstomago({ ...abajo, receptorCerca: malo.id })).toBe("otro_receptor");
   });
 
   it("el nivel se puede ganar con cualquiera de 60 semillas", () => {
