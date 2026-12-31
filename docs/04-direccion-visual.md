@@ -12,19 +12,19 @@ Se descartó el estilo habitual de aplicaciones educativas (formas infladas, col
 
 Cada color viene de un reactivo real y significa siempre lo mismo.
 
-| Reactivo | Papel en la interfaz | Sobre oscuro | Sobre claro |
-|---|---|---|---|
-| Cristal violeta | Marca, acción principal, Gram positivo | `#A78BFA` | `#5B21B6` |
-| Safranina | Peligro, error, Gram negativo | `#FF6B9A` | `#B8174F` |
-| Lugol | Atención, recompensa | `#F5B04C` | `#8A5200` |
-| Verde de malaquita | Acierto, dominio | `#34D3A6` | `#0B6B52` |
-| Azul de metileno | Información, enlaces | `#5BB8F5` | `#0B5C94` |
+| Reactivo           | Papel en la interfaz                   | Sobre oscuro | Sobre claro |
+| ------------------ | -------------------------------------- | ------------ | ----------- |
+| Cristal violeta    | Marca, acción principal, Gram positivo | `#A78BFA`    | `#5B21B6`   |
+| Safranina          | Peligro, error, Gram negativo          | `#FF6B9A`    | `#B8174F`   |
+| Lugol              | Atención, recompensa                   | `#F5B04C`    | `#8A5200`   |
+| Verde de malaquita | Acierto, dominio                       | `#34D3A6`    | `#0B6B52`   |
+| Azul de metileno   | Información, enlaces                   | `#5BB8F5`    | `#0B5C94`   |
 
-| Neutros | Oscuro | Claro |
-|---|---|---|
-| Fondo | `#0B0714` | `#FAF8FD` |
-| Panel | `#171026` | `#FFFFFF` |
-| Texto | `#F3EEFB` | `#1C1230` |
+| Neutros          | Oscuro    | Claro     |
+| ---------------- | --------- | --------- |
+| Fondo            | `#0B0714` | `#FAF8FD` |
+| Panel            | `#171026` | `#FFFFFF` |
+| Texto            | `#F3EEFB` | `#1C1230` |
 | Texto secundario | `#B3A6CC` | `#5D5175` |
 
 Todas las combinaciones de texto con fondo y panel se calcularon y superan 6:1. El mínimo exigido es 4,5:1.
@@ -33,13 +33,13 @@ La safranina cumple dos papeles, error y Gram negativo. Para que no se confundan
 
 ## Tipografía
 
-| Uso | Fuente | Motivo |
-|---|---|---|
-| Títulos | Bricolage Grotesque | Carácter propio sin perder seriedad |
-| Texto | Atkinson Hyperlegible Next | Diseñada para máxima legibilidad y **con cursiva real** |
-| Datos y valores | Atkinson Hyperlegible Mono | Distingue bien 0/O y 1/l en resultados |
+| Uso             | Fuente                     | Motivo                                                  |
+| --------------- | -------------------------- | ------------------------------------------------------- |
+| Títulos         | Bricolage Grotesque        | Carácter propio sin perder seriedad                     |
+| Texto           | Atkinson Hyperlegible Next | Diseñada para máxima legibilidad y **con cursiva real** |
+| Datos y valores | Atkinson Hyperlegible Mono | Distingue bien 0/O y 1/l en resultados                  |
 
-La cursiva no es un detalle: los nombres de especies se escriben en cursiva (*Escherichia coli*). Space Grotesk se descartó por no tenerla. Un nombre científico en un título usa la fuente de texto.
+La cursiva no es un detalle: los nombres de especies se escriben en cursiva (_Escherichia coli_). Space Grotesk se descartó por no tenerla. Un nombre científico en un título usa la fuente de texto.
 
 Tamaño base de 16 px, interlineado de 1,5 y líneas de 65 caracteres como máximo.
 
@@ -54,17 +54,17 @@ Se construye con geometría y shaders, sin imágenes dibujadas. Eso permite defo
 
 ## El mundo
 
-| Región | Ambiente |
-|---|---|
-| Estómago | Ámbar ácido, moco denso, criptas profundas |
-| Piel | Escamas gigantes, fibras de colágeno, luz cálida |
-| Vías urinarias | Corriente constante, paredes plegadas |
-| Intestino | Bosque de vellosidades, mucha vida alrededor |
-| Pulmón | Alvéolos como cúpulas, cilios en oleada |
-| Sangre | Río de eritrocitos en rojo profundo |
-| Ganglio | Arquitectura ordenada, luz verde azulada |
-| Hígado | Hexágonos repetidos, tonos cobrizos |
-| Sistema nervioso | Azul muy oscuro, destellos eléctricos |
+| Región           | Ambiente                                         |
+| ---------------- | ------------------------------------------------ |
+| Estómago         | Ámbar ácido, moco denso, criptas profundas       |
+| Piel             | Escamas gigantes, fibras de colágeno, luz cálida |
+| Vías urinarias   | Corriente constante, paredes plegadas            |
+| Intestino        | Bosque de vellosidades, mucha vida alrededor     |
+| Pulmón           | Alvéolos como cúpulas, cilios en oleada          |
+| Sangre           | Río de eritrocitos en rojo profundo              |
+| Ganglio          | Arquitectura ordenada, luz verde azulada         |
+| Hígado           | Hexágonos repetidos, tonos cobrizos              |
+| Sistema nervioso | Azul muy oscuro, destellos eléctricos            |
 
 ## Movimiento
 
