@@ -1,0 +1,8 @@
+:HL["/biofloppy/_next/static/chunks/06pufquidn3kr.css","style"]
+:HL["/biofloppy/_next/static/media/atkinson_hyperlegible_next_latin_wght_italic-s.p.2vx_ms-bzt8aj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/biofloppy/_next/static/media/atkinson_hyperlegible_next_latin_wght_normal-s.p.1o9o6__l__p-w.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/biofloppy/_next/static/media/bricolage_grotesque_latin_wght_normal-s.p.01-nzsnd6clwj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"glosario","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"curso","h":96,"c":"$Q2"}]]
+0:{"b":"8lojzUQl6N5Yd8YV_KZ-n","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
