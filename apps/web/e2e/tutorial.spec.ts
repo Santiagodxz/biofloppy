@@ -10,7 +10,8 @@ interface Placa {
         tic: number;
         pos: { x: number; y: number };
         nutrientes: { x: number; y: number }[];
-        tendencia: number;
+        rumbo: number;
+        fuente: { x: number; y: number };
       };
     };
   };
@@ -35,8 +36,10 @@ test("el tutorial se completa: nadar, soltar y seguir el gradiente", async ({ pa
       } else if (e.leccion === "inercia") {
         entradas.current = { x: e.tic % 150 < 70 ? 1 : 0, y: 0, accion: false };
       } else {
-        // Tras girar, espera a leer la señal antes de decidir otra vez.
-        const accion = e.tendencia <= 0.002 && e.tic - ultimoGiro > 40;
+        // Gira si no va hacia la fuente. Guiarse solo por la señal también llega,
+        // pero al azar: a veces tarda más de un minuto.
+        const rumbo = Math.atan2(e.fuente.y - e.pos.y, e.fuente.x - e.pos.x) - e.rumbo;
+        const accion = Math.cos(rumbo) < 0.6 && e.tic - ultimoGiro > 40;
         if (accion) ultimoGiro = e.tic;
         entradas.current = { x: 0, y: 0, accion };
       }
@@ -51,6 +54,7 @@ test("el tutorial se completa: nadar, soltar y seguir el gradiente", async ({ pa
   await expect(page.getByRole("heading", { name: "Eso es quimiotaxis" })).toBeVisible({
     timeout: 60_000,
   });
+  await expect(page.getByText("Conseguiste tus primeras 3 tarjetas")).toBeVisible();
   await page.getByRole("link", { name: "Abrir el mapa" }).click();
   await expect(page.getByRole("heading", { name: "Estómago" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Hacer el tutorial" })).toHaveCount(0);

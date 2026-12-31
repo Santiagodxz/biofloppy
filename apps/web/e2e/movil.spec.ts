@@ -3,9 +3,9 @@ import { partida } from "./ayuda";
 
 test("con el dedo se nada y se usa la ureasa", async ({ page }) => {
   await page.goto("/mision/estomago");
-  await page.getByRole("button", { name: "Entrar al estómago" }).tap();
+  await page.getByRole("button", { name: "Empezar el nivel 1" }).tap();
   await expect(page.getByText("Arrastra el pulgar")).toBeVisible();
-  await page.getByRole("button", { name: "Empezar" }).tap();
+  await page.getByRole("button", { name: "Empezar", exact: true }).tap();
   const antes = await partida(page);
   const cdp = await page.context().newCDPSession(page);
   const tocar = (type: "touchStart" | "touchMove" | "touchEnd", puntos: [number, number][]) =>
