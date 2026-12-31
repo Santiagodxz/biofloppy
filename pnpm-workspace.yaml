@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools/*"
+
+# Ninguna dependencia entra hasta llevar una semana publicada (en minutos).
+minimumReleaseAge: 10080

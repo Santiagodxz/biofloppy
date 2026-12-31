@@ -28,10 +28,10 @@ flowchart LR
 La experiencia completa, en pequeño y con calidad final:
 
 - Portada.
-- Mapa 3D del cuerpo con el estómago activo. El atlas 3D elegido no lista un estómago, así que se modela con código, igual que la silueta del cuerpo.
+- Mapa 3D del cuerpo con el estómago activo. El atlas 3D elegido no lista un estómago ni un esófago, así que se modelan con código. La silueta sale de la piel del atlas, suavizada para que sea neutra.
 - Zoom del cuerpo a la célula.
 - Tutorial en la placa de Petri.
-- Recorrido con *Helicobacter pylori* y la mecánica de la ureasa.
+- Recorrido con _Helicobacter pylori_ y la mecánica de la ureasa.
 - Laboratorio corto: muestra, ureasa rápida y tinción de Gram.
 - Retroalimentación y repaso espaciado con unas 20 preguntas.
 - Progreso guardado en el navegador, sin cuenta.
@@ -43,6 +43,14 @@ La experiencia completa, en pequeño y con calidad final:
 - Cinco estudiantes la juegan sin ayuda y, al terminar, al menos cuatro explican por qué la ureasa permite sobrevivir y cómo se detecta.
 
 Si ese último punto falla, se corrige la mecánica antes de seguir.
+
+**Estado al 30 de diciembre de 2026:** construida. Se completa con teclado y se probaron los controles con ratón y táctiles en un navegador. Cumple la meta de rendimiento en un portátil.
+
+Faltan tres cosas que necesitan personas y equipos reales:
+
+- Probarla en un Android de gama media.
+- Observar a cinco estudiantes jugándola sin ayuda.
+- Que una persona docente revise el contenido. Hasta entonces, todas las pantallas lo muestran como borrador.
 
 ## Fase 2. Laboratorio completo
 
@@ -80,15 +88,15 @@ Orden: intestino, sangre, pulmón, ganglio, hígado, sistema nervioso. Cubren pa
 
 ## Riesgos
 
-| Riesgo | Cómo se controla |
-|---|---|
+| Riesgo                                                    | Cómo se controla                                                      |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
 | **Errores científicos.** El más grave: enseñar algo falso | Fuente obligatoria y aprobación de un docente. Sin eso, no se publica |
-| Que sea bonito pero no enseñe | La fase 1 se evalúa por lo que se aprende, no por cómo se ve |
-| Que sea un examen disfrazado | La mecánica usa el concepto; las preguntas van después |
-| Rendimiento en equipos modestos | Metas desde la fase 1, calidad ajustable y modo estudio |
-| Licencias | Lista de licencias permitidas y verificación automática |
-| Alcance demasiado grande | Una región terminada antes de empezar la siguiente |
-| Datos de menores | Modo invitado y datos mínimos |
+| Que sea bonito pero no enseñe                             | La fase 1 se evalúa por lo que se aprende, no por cómo se ve          |
+| Que sea un examen disfrazado                              | La mecánica usa el concepto; las preguntas van después                |
+| Rendimiento en equipos modestos                           | Metas desde la fase 1, calidad ajustable y modo estudio               |
+| Licencias                                                 | Lista de licencias permitidas y verificación automática               |
+| Alcance demasiado grande                                  | Una región terminada antes de empezar la siguiente                    |
+| Datos de menores                                          | Modo invitado y datos mínimos                                         |
 
 ## Cómo se trabaja
 
@@ -98,9 +106,9 @@ Orden: intestino, sangre, pulmón, ganglio, hígado, sistema nervioso. Cubren pa
 
 ## Decisiones pendientes
 
-| Decisión | Cuándo hace falta | Qué se asume mientras tanto |
-|---|---|---|
-| Quién revisa el contenido científico | Antes de publicar la fase 1 | Todo queda como borrador |
-| Si habrá uso comercial | Antes del lanzamiento | Que sí: solo se usan licencias que lo permitan |
-| Licencia del repositorio | Cuando se quieran aportes externos | Derechos reservados. El código es visible, pero no reutilizable |
-| Plan de estudios de referencia | Fase 2 | Las materias comunes de los cuatro planes leídos |
+| Decisión                             | Cuándo hace falta                  | Qué se asume mientras tanto                                     |
+| ------------------------------------ | ---------------------------------- | --------------------------------------------------------------- |
+| Quién revisa el contenido científico | Antes de publicar la fase 1        | Todo queda como borrador                                        |
+| Si habrá uso comercial               | Antes del lanzamiento              | Que sí: solo se usan licencias que lo permitan                  |
+| Licencia del repositorio             | Cuando se quieran aportes externos | Derechos reservados. El código es visible, pero no reutilizable |
+| Plan de estudios de referencia       | Fase 2                             | Las materias comunes de los cuatro planes leídos                |

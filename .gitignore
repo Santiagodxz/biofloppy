@@ -8,6 +8,10 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 
+# Los genera Next.js al arrancar
+next-env.d.ts
+AGENTS.md
+
 # Secretos y configuración local
 .env
 .env.*
