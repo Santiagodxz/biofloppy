@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "node scripts/pages.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc -p .",
     "e2e": "playwright test"

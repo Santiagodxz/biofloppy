@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @biofloppy/web dev",
     "build": "turbo run build",
+    "build:pages": "pnpm --filter @biofloppy/web build:pages",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "lint": "biome check .",

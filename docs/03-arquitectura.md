@@ -256,6 +256,7 @@ Accesibilidad con WCAG 2.2 nivel AA como referencia: todo se maneja con teclado,
 | Desarrollo y piloto | Vercel Hobby, Supabase Free, R2 gratuito              | 0 USD         |
 | Lanzamiento         | Vercel Pro (20 por usuario) y Supabase Pro (desde 25) | desde 45 USD  |
 
+- Mientras no haya cuentas, la versión de prueba está en [GitHub Pages](https://santiagodxz.github.io/biofloppy/), gratis. Son los archivos de `pnpm build:pages`, subidos a la rama `gh-pages`. Pages no permite cabeceras propias, así que esa versión va sin la política de seguridad de contenido.
 - [Vercel Hobby](https://vercel.com/legal/terms) solo permite uso personal o no comercial. Cobrar o monetizar exige pasar a Pro **antes**.
 - [Supabase Free](https://supabase.com/pricing) incluye 500 MB y 50.000 usuarios activos al mes, pero **pausa el proyecto tras una semana sin actividad**.
 - [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) no cobra por descargas. Por ahora no hace falta: el único modelo pesa 345 KB y se sirve con la aplicación.

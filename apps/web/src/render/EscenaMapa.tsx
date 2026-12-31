@@ -15,7 +15,7 @@ import {
 } from "three";
 import { crearMembrana, RELOJ } from "./materiales";
 
-const MODELO = "/modelos/cuerpo.glb";
+const MODELO = `${process.env.NEXT_PUBLIC_RUTA_BASE ?? ""}/modelos/cuerpo.glb`;
 
 const EJE_Y = new Vector3(0, 1, 0);
 
