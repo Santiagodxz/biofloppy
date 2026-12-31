@@ -2,9 +2,9 @@
 
 ## Idea: microscopía viva
 
-El mundo se ve como una muestra bajo el microscopio de fluorescencia: fondo casi negro, membranas translúcidas con luz en el borde y profundidad de campo muy corta. La zona de estudio se ve como un portaobjetos: clara, limpia y con mucho espacio.
+El mundo se ve como una muestra bajo el microscopio de fluorescencia: fondo casi negro, membranas translúcidas con luz en el borde y profundidad de campo muy corta. Las ilustraciones y las escenas 3D son esa ventana al microscopio.
 
-La oscuridad es para explorar; la claridad, para leer.
+Toda la plataforma es oscura por defecto. Un botón del encabezado la cambia a clara, como un portaobjetos con mucho espacio, y la elección se recuerda. Las escenas y las ilustraciones quedan oscuras en los dos temas: el microscopio no cambia porque se encienda la luz de la sala.
 
 Se descartó el estilo habitual de aplicaciones educativas (formas infladas, colores de juguete, tipografía infantil) porque el público es universitario.
 
@@ -54,23 +54,43 @@ Se construye con geometría y shaders, sin imágenes dibujadas. Eso permite defo
 
 ## El mundo
 
-| Región           | Ambiente                                         |
-| ---------------- | ------------------------------------------------ |
-| Estómago         | Ámbar ácido, moco denso, criptas profundas       |
-| Piel             | Escamas gigantes, fibras de colágeno, luz cálida |
-| Vías urinarias   | Corriente constante, paredes plegadas            |
-| Intestino        | Bosque de vellosidades, mucha vida alrededor     |
-| Pulmón           | Alvéolos como cúpulas, cilios en oleada          |
-| Sangre           | Río de eritrocitos en rojo profundo              |
-| Ganglio          | Arquitectura ordenada, luz verde azulada         |
-| Hígado           | Hexágonos repetidos, tonos cobrizos              |
-| Sistema nervioso | Azul muy oscuro, destellos eléctricos            |
+| Región           | Ambiente                                                        |
+| ---------------- | --------------------------------------------------------------- |
+| Estómago         | Pliegues húmedos, ácido ámbar, moco en capas, epitelio en corte |
+| Piel             | Escamas gigantes, fibras de colágeno, luz cálida                |
+| Vías urinarias   | Corriente constante, paredes plegadas                           |
+| Intestino        | Bosque de vellosidades, mucha vida alrededor                    |
+| Pulmón           | Alvéolos como cúpulas, cilios en oleada                         |
+| Sangre           | Río de eritrocitos en rojo profundo                             |
+| Ganglio          | Arquitectura ordenada, luz verde azulada                        |
+| Hígado           | Hexágonos repetidos, tonos cobrizos                             |
+| Sistema nervioso | Azul muy oscuro, destellos eléctricos                           |
+
+### El estómago por dentro
+
+- **Lago:** pliegues gástricos con relieve real, rayos de luz y redes de luz que se mueven.
+- **Moco:** fibras de mucina en tres profundidades. La ureasa las aparta y deja un borde brillante donde el gel se deshace.
+- **Epitelio:** un corte histológico, con células columnares, núcleo en la base, mucina en el ápice y capilares.
+- **Moléculas:** urea y glucosa como modelos moleculares, con sus colores habituales. Los receptores usan los símbolos SNFG de los azúcares; la fucosa es un triángulo rojo con la punta hacia arriba.
+- **Escala:** donde aparece una barra de medida, los tamaños la respetan.
 
 ## Movimiento
 
 - Un único momento espectacular por pantalla. El principal es el **zoom desde el cuerpo hasta la célula**, que une el mapa con la misión.
 - La interfaz responde rápido y sin rebotes. El rebote queda para lo orgánico.
 - Con movimiento reducido, el zoom se convierte en un fundido y se apagan balanceo y partículas.
+
+## Tarjetas
+
+Proporción 5:7 y color según la materia. El dibujo va siempre sobre fondo oscuro; el texto sigue el tema elegido. Las que faltan muestran su dibujo desenfocado y la lección o el nivel que las da.
+
+## Figuras del curso
+
+Las dibuja el código, en SVG, con las mismas piezas de las tarjetas: bacterias, tubos, frascos, placas y células. Reglas:
+
+- Una idea por figura, con las etiquetas junto a lo que nombran.
+- Cada materia tiene su resplandor de fondo. Los reactivos conservan su color real.
+- Donde hay una barra de medida, los tamaños la respetan. Si no, la figura es un esquema.
 
 ## Reglas de interfaz
 
