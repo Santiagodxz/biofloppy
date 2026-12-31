@@ -68,6 +68,8 @@ export interface OpcionesMembrana {
   aditiva?: boolean;
   escribeProfundidad?: boolean;
   dobleCara?: boolean;
+  /** Reflejo húmedo, de 0 a 1. */
+  reflejo?: number;
 }
 
 /** Membrana translúcida con luz en el borde, como en microscopía de fluorescencia. */
@@ -85,11 +87,12 @@ export function crearMembrana(o: OpcionesMembrana): ShaderMaterial {
       uPotencia: { value: o.potencia ?? 2.2 },
       uBrillo: { value: o.brillo ?? 1 },
       uGrano: { value: o.grano ?? 6 },
+      uReflejo: { value: o.reflejo ?? 0 },
       uVisible: { value: 1 },
     },
     vertexShader: VERTICE_MEMBRANA,
     fragmentShader: /* glsl */ `
-uniform float uTiempo, uOpacidad, uPotencia, uBrillo, uGrano, uVisible;
+uniform float uTiempo, uOpacidad, uPotencia, uBrillo, uGrano, uReflejo, uVisible;
 uniform vec3 uInterior, uBorde;
 varying vec3 vNormal; varying vec3 vVista; varying vec3 vLocal;
 ${RUIDO}
@@ -98,7 +101,9 @@ void main(){
   float g = fbm(vLocal * uGrano + vec3(0., 0., uTiempo * .12));
   float luz = .55 + .45 * normalize(vNormal).y;
   vec3 c = mix(uInterior * (.55 + g * .8) * (.6 + luz * .6), uBorde * uBrillo, f);
-  gl_FragColor = vec4(c, clamp(mix(uOpacidad * (.6 + g * .8), 1., f), 0., 1.) * uVisible);
+  float r = pow(max(dot(normalize(vNormal), normalize(vec3(-.3, .75, .6) + normalize(vVista))), 0.), 26.) * uReflejo;
+  c += mix(uBorde, vec3(1.), .4) * r;
+  gl_FragColor = vec4(c, clamp(mix(uOpacidad * (.6 + g * .8), 1., f) + r, 0., 1.) * uVisible);
   #include <colorspace_fragment>
 }`,
   });
@@ -145,6 +150,8 @@ export function crearCuerpo(o: OpcionesCuerpo) {
     uInterior: { value: new Color(o.interior) },
     uBorde: { value: new Color(o.borde) },
     uHerido: { value: 0 },
+    /** Ureasa encendida: el citoplasma se ilumina en verde. */
+    uUreasa: { value: 0 },
     uVisible: { value: 1 },
   };
   const cuerpo = new ShaderMaterial({
@@ -163,21 +170,54 @@ void main(){
   gl_Position = projectionMatrix * v;
 }`,
     fragmentShader: /* glsl */ `
-uniform float uTiempo, uHerido, uVisible; uniform vec3 uInterior, uBorde;
+uniform float uTiempo, uHerido, uVisible, uUreasa; uniform vec3 uInterior, uBorde;
 varying vec3 vNormal; varying vec3 vVista; varying vec3 vLocal;
 ${RUIDO}
 void main(){
-  vec3 N = normalize(vNormal);
-  float c = abs(dot(N, normalize(vVista)));
-  float f = pow(1. - c, 2.1);
-  float g = fbm(vLocal * 5.5 + vec3(uTiempo * .25, 0., 0.));
-  float luz = .5 + .5 * N.y;
-  vec3 col = uInterior * (.5 + g * .75) * (.7 + luz * .7);
-  col = mix(col, uBorde * 1.25, f);
-  col += uBorde * pow(max(dot(N, normalize(vec3(-.35, .75, .6))), 0.), 22.) * .7;
+  vec3 N = normalize(vNormal), V = normalize(vVista), L = normalize(vec3(-.35, .8, .55));
+  float c = abs(dot(N, V)), f = pow(1. - c, 2.4);
+  float g = fbm(vLocal * 4.5 + vec3(uTiempo * .2, 0., 0.));
+  // Ribosomas y gránulos: motas claras que derivan dentro del citoplasma.
+  float motas = smoothstep(.70, .86, ruido(vLocal * 13. + vec3(0., uTiempo * .3, uTiempo * .2)));
+  float luz = clamp((dot(N, L) + .5) / 1.5, 0., 1.);
+  vec3 col = mix(uInterior * vec3(.34, .26, .55), uInterior * 2.1, luz) * (.66 + g * .66);
+  col += uBorde * motas * .30 * c;
+  col += vec3(.0, .55, .32) * uUreasa * smoothstep(.5, .75, g) * c * .5;
+  // Paso de luz por el borde y dos reflejos: uno seco y otro húmedo.
+  col = mix(col, uBorde * 1.15, f * .85);
+  vec3 H = normalize(L + V); float h = max(dot(N, H), 0.);
+  col += vec3(1., .95, .98) * (pow(h, 90.) * 1.1 + pow(h, 16.) * .16);
   float parpadeo = .5 + .5 * sin(uTiempo * 11.);
   col = mix(col, vec3(1., .16, .3), uHerido * (.3 + .4 * parpadeo) * (.4 + f));
-  gl_FragColor = vec4(col, mix(.8, 1., f) * uVisible);
+  gl_FragColor = vec4(col, mix(.93, 1., f) * uVisible);
+  #include <colorspace_fragment>
+}`,
+  });
+  // Membrana externa: la segunda envoltura de las gramnegativas, separada del cuerpo.
+  const envoltura = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms,
+    vertexShader: /* glsl */ `
+${DOBLAR}
+varying vec3 vNormal; varying vec3 vVista;
+void main(){
+  vec3 p = position + normal * (.095 + sin(position.x * 9. - uTiempo * 3.) * .008), n = normal;
+  vec2 d = desvio(p.x), e = (desvio(p.x + .01) - d) / .01;
+  p.yz += d; n.x -= dot(n.yz, e);
+  vec4 v = modelViewMatrix * vec4(p, 1.);
+  vNormal = normalize(normalMatrix * n); vVista = normalize(-v.xyz);
+  gl_Position = projectionMatrix * v;
+}`,
+    fragmentShader: /* glsl */ `
+uniform float uVisible, uUreasa; uniform vec3 uBorde; varying vec3 vNormal; varying vec3 vVista;
+void main(){
+  vec3 N = normalize(vNormal), V = normalize(vVista);
+  float f = pow(1. - abs(dot(N, V)), 3.2);
+  float r = pow(max(dot(N, normalize(normalize(vec3(-.35, .8, .55)) + V)), 0.), 40.);
+  vec3 c = mix(uBorde, vec3(.35, 1., .8), uUreasa * .6) * (f * .75 + r * .22);
+  gl_FragColor = vec4(c * uVisible, 1.);
   #include <colorspace_fragment>
 }`,
   });
@@ -196,7 +236,31 @@ void main(){ gl_FragColor = vec4(uBorde * .5, .5 * uVisible);
   #include <colorspace_fragment>
 }`,
   });
-  return { cuerpo, nucleoide, uniforms };
+  return { cuerpo, envoltura, nucleoide, uniforms };
+}
+
+/** Ojo con iris, pupila y reflejo en una sola esfera. */
+export function crearOjo(iris: string) {
+  return new ShaderMaterial({
+    transparent: true,
+    uniforms: { uIris: { value: new Color(iris) }, uMirada: { value: new Vector2() } },
+    vertexShader: /* glsl */ `varying vec3 vN; void main(){ vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: /* glsl */ `
+uniform vec3 uIris; uniform vec2 uMirada; varying vec3 vN;
+void main(){
+  vec3 N = normalize(vN), M = normalize(vec3(.42 + uMirada.x, uMirada.y, 1.));
+  float a = acos(clamp(dot(N, M), -1., 1.));
+  vec3 c = mix(vec3(.62, .56, .80), vec3(1.), smoothstep(-.3, .75, N.z));
+  float iris = smoothstep(.70, .64, a), pupila = smoothstep(.46, .40, a);
+  c = mix(c, uIris * (.6 + .9 * smoothstep(.35, .68, a)), iris);
+  c = mix(c, vec3(.012, .006, .03), pupila);
+  // El reflejo queda fijo arriba: da vida a la mirada.
+  float brillo = smoothstep(.20, .13, length(N.xy - (M.xy * .55 + vec2(.02, .26))));
+  c = mix(c, vec3(1.4), brillo * iris);
+  gl_FragColor = vec4(c, 1.);
+  #include <colorspace_fragment>
+}`,
+  });
 }
 
 export function crearFlagelos(color: string) {
@@ -255,11 +319,12 @@ void main(){ float d = length(vUv - .5) * 2.; float a = pow(max(1. - d, 0.), 2.4
 }
 
 /** Partículas que llenan la vista: la caja se repite alrededor de la cámara. */
-export function crearParticulas(color: string, tamano: number, deriva: Vector3) {
+export function crearParticulas(color: string, tamano: number, deriva: Vector3, burbuja = false) {
   return new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
+    defines: burbuja ? { BURBUJA: "" } : {},
     uniforms: {
       uTiempo: RELOJ,
       uColor: { value: new Color(color) },
@@ -284,7 +349,13 @@ void main(){
 }`,
     fragmentShader: /* glsl */ `
 uniform vec3 uColor; varying float vA;
-void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .2, d) * vA;
+void main(){
+  vec2 q = gl_PointCoord * 2. - 1.; float d = length(q);
+  #ifdef BURBUJA
+    float a = (smoothstep(.3, .92, d) * smoothstep(1., .92, d) * .5 + smoothstep(.22, .05, length(q - vec2(-.35, -.4)))) * vA;
+  #else
+    float a = smoothstep(1., .2, d) * vA;
+  #endif
   gl_FragColor = vec4(uColor * a, a);
   #include <colorspace_fragment>
 }`,

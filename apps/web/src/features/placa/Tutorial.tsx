@@ -1,5 +1,6 @@
 "use client";
 
+import { tarjetasDe } from "@biofloppy/content";
 import {
   crearPlaca,
   type Entradas,
@@ -11,6 +12,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Mandos } from "@/features/mision/Mandos";
 import { useProgreso } from "@/features/progreso/progreso";
+import { Botin } from "@/features/tarjetas/Botin";
 import { EscenaPlaca, type VistaPlaca } from "@/render/EscenaPlaca";
 import { Lienzo } from "@/render/Lienzo";
 import { Enlace } from "@/ui/Boton";
@@ -39,6 +41,7 @@ const LECCIONES: Record<Leccion, { titulo: string; texto: string; dedo?: string 
       "No calculaste la ruta. Comparaste la señal de ahora con la de hace un momento y cambiaste cuándo girar. Con eso basta para llegar.",
   },
 };
+const TARJETAS_PLACA = tarjetasDe("placa");
 const ORDEN: Leccion[] = ["nadar", "inercia", "gradiente"];
 
 export default function Tutorial() {
@@ -95,6 +98,7 @@ export default function Tutorial() {
   return (
     <section
       aria-label="Tutorial en la placa de Petri"
+      data-tema="oscuro"
       className="fixed inset-0 overflow-hidden bg-fondo"
     >
       <Mandos
@@ -127,7 +131,9 @@ export default function Tutorial() {
         <div
           key={leccion}
           aria-live="polite"
-          className="aparecer mt-2 max-w-md rounded-md bg-fondo/82 p-5 sm:mt-6"
+          className={`aparecer mt-2 rounded-md bg-fondo/82 p-5 sm:mt-6 ${
+            leccion === "fin" ? "pointer-events-auto max-w-3xl overflow-y-auto" : "max-w-md"
+          }`}
         >
           {leccion !== "fin" && (
             <p className="dato mb-2 text-sm text-suave">
@@ -145,9 +151,18 @@ export default function Tutorial() {
             </p>
           )}
           {leccion === "fin" && (
-            <div className="pointer-events-auto mt-5 flex flex-wrap gap-3">
-              <Enlace href="/mapa">Abrir el mapa</Enlace>
-            </div>
+            <>
+              <p className="mt-4 mb-3 font-semibold">
+                Conseguiste tus primeras {TARJETAS_PLACA.length} tarjetas. Tócalas para voltearlas.
+              </p>
+              <Botin tarjetas={TARJETAS_PLACA} />
+              <div className="mt-2 flex flex-wrap gap-3">
+                <Enlace href="/mision/estomago">Ir al nivel 1</Enlace>
+                <Enlace href="/mapa" tono="borde">
+                  Abrir el mapa
+                </Enlace>
+              </div>
+            </>
           )}
         </div>
       </div>

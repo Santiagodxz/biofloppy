@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Repaso" };
 
 export default function Pagina() {
   return (
-    <div data-tema="claro" className="flex min-h-dvh flex-col bg-fondo text-texto">
-      <Cabecera actual="/repaso" />
+    <div className="flex min-h-dvh flex-col">
+      <Cabecera actual="/tarjetas" />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-8 pb-16 sm:px-8">
         <Repaso />
       </main>

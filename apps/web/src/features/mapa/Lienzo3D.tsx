@@ -9,7 +9,7 @@ export default function Lienzo3D(props: Parameters<typeof EscenaMapa>[0]) {
     <Lienzo
       camara={{ position: [0.35, 0.35, 2.6], fov: 34, near: 0.005, far: 20 }}
       brillo={0.55}
-      vineta={0.5}
+      vineta={0}
       className="cursor-grab active:cursor-grabbing"
       sinWebgl={
         <p className="grid h-full place-items-center p-6 text-center text-suave">

@@ -1,11 +1,17 @@
 "use client";
 
-import type { EstadoEstomago } from "@biofloppy/sim";
-import { pilotoEstomago } from "@biofloppy/sim";
+import { tarjetasDe } from "@biofloppy/content";
+import { pilotoEstomago, type Tramo } from "@biofloppy/sim";
+import { CircleCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { enFrase, NIVELES_MISION } from "@/features/niveles/niveles";
+import { ComoSePasa } from "@/features/niveles/Ruta";
+import { useEstadoProgreso } from "@/features/progreso/progreso";
+import { Botin } from "@/features/tarjetas/Botin";
 import { EscenaEstomago } from "@/render/EscenaEstomago";
 import { Lienzo } from "@/render/Lienzo";
 import { Boton, Enlace } from "@/ui/Boton";
+import { Texto } from "@/ui/Texto";
 import { useMovimientoReducido } from "@/ui/useMovimientoReducido";
 import { Hud } from "./Hud";
 import { Mandos } from "./Mandos";
@@ -48,32 +54,62 @@ function Controles() {
   );
 }
 
+/** Qué significa haber llegado hasta ahí. */
+const LOGRO: Record<Tramo, string> = {
+  0: "Saliste del ácido. Desde aquí el peligro cambia: ya no es la acidez sola, es quedarte atascada.",
+  1: "Cruzaste el gel. Junto a las células el pH es casi neutro, así que puedes apagar la ureasa.",
+  2: "Estás anclada al epitelio, bajo el moco y lejos del ácido. Meses después, la paciente consulta por ardor. Ahora te toca estar del otro lado del microscopio.",
+};
+
+const nuevaPartida = (tramo: Tramo) => new Partida(Math.floor(Math.random() * 1e6) + 1, tramo);
+
 export interface FinRecorrido {
   segundos: number;
   lisis: number;
   jugada: boolean;
 }
 
-export default function Recorrido({ alTerminar }: { alTerminar: (f: FinRecorrido) => void }) {
+export default function Recorrido({
+  inicio,
+  alTerminar,
+  alSalir,
+}: {
+  /** Nivel en el que se empieza, de 0 a 2. */
+  inicio: Tramo;
+  alTerminar: (f: FinRecorrido) => void;
+  alSalir: () => void;
+}) {
   const reducido = useMovimientoReducido();
+  const registrar = useEstadoProgreso((s) => s.registrar);
   const [intento, setIntento] = useState(0);
-  const [estado, setEstado] = useState<"inicio" | "jugando" | "pausa" | "fin">("inicio");
+  const [tramo, setTramo] = useState<Tramo>(inicio);
+  const [estado, setEstado] = useState<"nivel" | "jugando" | "pausa" | "superado">("nivel");
   const accion = useHud((h) => h.accion);
   const panel = useRef<HTMLDivElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: cada intento crea una partida nueva
-  const partida = useMemo(() => new Partida(Math.floor(Math.random() * 1e6) + 1), [intento]);
+  // Cada intento es una partida nueva, desde el nivel en el que se estaba.
+  const [partida, setPartida] = useState(() => nuevaPartida(inicio));
+  const nivel = NIVELES_MISION[tramo];
+  const tarjetas = useMemo(() => (nivel ? tarjetasDe(nivel.id) : []), [nivel]);
 
   useEffect(() => partida.reiniciarHud(), [partida]);
 
   useEffect(() => {
     partida.pausada = estado !== "jugando";
-    partida.alTerminar = () => setEstado("fin");
+    partida.alSuperar = (t) => {
+      setEstado("superado");
+      const superado = NIVELES_MISION[t];
+      if (superado)
+        void registrar([{ tipo: "nivel", nivelId: superado.id, jugada: !partida.demostracion }]);
+    };
     if (process.env.NEXT_PUBLIC_PRUEBAS === "1") {
       Object.assign(window, {
-        __biofloppy: { partida, sugerencia: () => pilotoEstomago(partida.vista.current.estado) },
+        __biofloppy: {
+          partida,
+          sugerencia: () => pilotoEstomago(partida.vista.current.estado),
+        },
       });
     }
-  }, [partida, estado]);
+  }, [partida, estado, registrar]);
 
   useEffect(() => {
     if (estado !== "jugando") {
@@ -97,21 +133,26 @@ export default function Recorrido({ alTerminar }: { alTerminar: (f: FinRecorrido
     (document.activeElement as HTMLElement | null)?.blur();
     setEstado("jugando");
   };
-  const cerrar = (e: EstadoEstomago | null) =>
+  const seguir = () => {
+    if (tramo < 2) {
+      setTramo((tramo + 1) as Tramo);
+      setEstado("nivel");
+      return;
+    }
+    const e = partida.vista.current.estado;
     alTerminar({
-      segundos: e ? Math.round(e.tic / 60) : 0,
-      lisis: e?.resumen.lisis ?? 0,
-      jugada: !!e && !partida.demostracion,
+      segundos: Math.round(e.tic / 60),
+      lisis: e.resumen.lisis,
+      jugada: !partida.demostracion,
     });
-  const saltar = (
-    <Boton tono="texto" onClick={() => cerrar(null)}>
-      Ir directo al laboratorio
-    </Boton>
-  );
+  };
+  const siguiente = NIVELES_MISION[tramo + 1];
+  if (!nivel) return null;
 
   return (
     <section
       aria-label="Recorrido por el estómago"
+      data-tema="oscuro"
       className="fixed inset-0 overflow-hidden bg-fondo"
     >
       <Mandos
@@ -145,33 +186,48 @@ export default function Recorrido({ alTerminar }: { alTerminar: (f: FinRecorrido
       </Mandos>
       {estado === "jugando" && <Hud alPausar={() => setEstado("pausa")} />}
       {estado !== "jugando" && (
-        <div className="absolute inset-0 grid place-items-center overflow-y-auto bg-fondo/70 p-5">
+        <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)] place-items-center overflow-y-auto bg-fondo/70 p-5">
           <div
             ref={panel}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-recorrido"
-            className="lamina aparecer w-full max-w-xl p-6 outline-none sm:p-8"
+            className={`lamina aparecer w-full p-6 outline-none sm:p-8 ${estado === "superado" ? "max-w-3xl" : "max-w-xl"}`}
+            key={`${estado}-${tramo}`}
           >
-            {estado === "inicio" && (
+            {estado === "nivel" && (
               <>
-                <h2 id="titulo-recorrido" className="text-3xl font-bold">
-                  Eres <em>Helicobacter pylori</em>
-                </h2>
-                <p className="mt-3 text-suave">
-                  Acabas de caer en un lago de ácido. Baja, cruza el moco y ánclate al epitelio. La
-                  ureasa te protege, pero gasta urea.
+                <p className="text-lugol">
+                  Nivel {nivel.numero} de {NIVELES_MISION.length}
                 </p>
-                <div className="mt-6">
-                  <Controles />
+                <h2 id="titulo-recorrido" className="mt-1 text-3xl font-bold sm:text-4xl">
+                  {nivel.nombre}
+                </h2>
+                <p className="mt-2 text-lg">
+                  {nivel.meta}
+                  {tramo === inicio && (
+                    <span className="text-suave">
+                      . Eres <em>Helicobacter pylori</em>.
+                    </span>
+                  )}
+                </p>
+                <div className="mt-5">
+                  <ComoSePasa nivel={nivel} />
                 </div>
+                {tramo === inicio && (
+                  <div className="mt-5 border-linea border-t pt-5">
+                    <Controles />
+                  </div>
+                )}
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Boton onClick={() => jugar(false)}>Empezar</Boton>
                   <Boton tono="borde" onClick={() => jugar(true)}>
                     Ver demostración
                   </Boton>
-                  {saltar}
+                  <Boton tono="texto" onClick={alSalir}>
+                    Salir
+                  </Boton>
                 </div>
               </>
             )}
@@ -180,7 +236,13 @@ export default function Recorrido({ alTerminar }: { alTerminar: (f: FinRecorrido
                 <h2 id="titulo-recorrido" className="text-3xl font-bold">
                   En pausa
                 </h2>
+                <p className="mt-2 text-suave">
+                  Nivel {nivel.numero}: {enFrase(nivel.nombre)}. {nivel.meta}.
+                </p>
                 <div className="mt-5">
+                  <ComoSePasa nivel={nivel} />
+                </div>
+                <div className="mt-5 border-linea border-t pt-5">
                   <Controles />
                 </div>
                 <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -188,27 +250,36 @@ export default function Recorrido({ alTerminar }: { alTerminar: (f: FinRecorrido
                   <Boton
                     tono="borde"
                     onClick={() => {
+                      setPartida(nuevaPartida(tramo));
                       setIntento((n) => n + 1);
-                      setEstado("inicio");
+                      setEstado("nivel");
                     }}
                   >
-                    Reiniciar
+                    Reiniciar el nivel
                   </Boton>
-                  {saltar}
+                  <Boton tono="texto" onClick={alSalir}>
+                    Salir
+                  </Boton>
                 </div>
               </>
             )}
-            {estado === "fin" && (
+            {estado === "superado" && (
               <>
-                <h2 id="titulo-recorrido" className="text-3xl font-bold">
-                  Colonizaste el estómago
+                <p className="flex items-center gap-2 text-malaquita">
+                  <CircleCheck className="size-5" aria-hidden="true" /> Nivel {nivel.numero}{" "}
+                  superado
+                </p>
+                <h2 id="titulo-recorrido" className="mt-1 text-3xl font-bold">
+                  Conseguiste {tarjetas.length} tarjetas
                 </h2>
                 <p className="mt-3 text-suave">
-                  Estás anclada al epitelio, bajo el moco y lejos del ácido. Meses después, la
-                  paciente consulta por ardor. Ahora te toca estar del otro lado del microscopio.
+                  <Texto>{LOGRO[tramo]}</Texto>
                 </p>
-                <Boton className="mt-6" onClick={() => cerrar(partida.vista.current.estado)}>
-                  Ir al laboratorio
+                <div className="mt-5">
+                  <Botin tarjetas={tarjetas} />
+                </div>
+                <Boton className="mt-4" onClick={seguir}>
+                  {siguiente ? `Seguir: ${enFrase(siguiente.nombre)}` : "Ir al laboratorio"}
                 </Boton>
               </>
             )}

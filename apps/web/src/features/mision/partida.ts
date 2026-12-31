@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  type Consejo,
+  consejoEstomago,
   crearEstomago,
   type Entradas,
   type EstadoEstomago,
@@ -10,7 +12,7 @@ import {
   PH_CIERRE_UREI,
   pasoEstomago,
   pilotoEstomago,
-  type Zona,
+  type Tramo,
 } from "@biofloppy/sim";
 import { create } from "zustand";
 import type { VistaEstomago } from "@/render/EscenaEstomago";
@@ -28,7 +30,8 @@ interface Hud {
   integridad: number;
   urea: number;
   ph: number;
-  zona: Zona;
+  tramo: Tramo;
+  consejo: Consejo;
   hondura: number;
   anclados: number;
   accion: Accion;
@@ -39,7 +42,8 @@ const HUD_INICIAL: Hud = {
   integridad: 100,
   urea: 70,
   ph: 1.8,
-  zona: "luz",
+  tramo: 0,
+  consejo: "baja",
   hondura: 0,
   anclados: 0,
   accion: "ureasa",
@@ -53,19 +57,6 @@ type Texto = Omit<Mensaje, "id">;
 const MENSAJES: {
   [T in EventoEstomago["tipo"]]?: (e: Extract<EventoEstomago, { tipo: T }>) => Texto | null;
 } = {
-  zona: ({ zona }) =>
-    zona === "moco"
-      ? {
-          texto: "Entraste al moco. Si está ácido es un gel: sube el pH para poder nadar.",
-          tono: "info",
-        }
-      : zona === "epitelio"
-        ? {
-            texto:
-              "Llegaste al epitelio. Busca los receptores con dos triángulos rojos: son Lewis b.",
-            tono: "info",
-          }
-        : null,
   ureasa: () => ({
     texto: "La ureasa convierte urea en amoníaco y sube el pH a tu alrededor.",
     tono: "info",
@@ -114,23 +105,25 @@ export class Partida {
   pausada = true;
   demostracion = false;
   velocidad = 1;
-  alTerminar: (estado: EstadoEstomago) => void = () => {};
+  /** Se llama al superar un nivel. La partida queda en pausa. */
+  alSuperar: (tramo: Tramo) => void = () => {};
   #previo: EstadoEstomago;
   #resto = 0;
   #hud = 0;
   #mensajes = 0;
   #ultimo = new Map<string, number>();
   #expira = 0;
+  #candidato: { consejo: Consejo; desde: number } = { consejo: "baja", desde: 0 };
 
-  constructor(semilla: number) {
-    const estado = crearEstomago(semilla);
+  constructor(semilla: number, tramo: Tramo = 0) {
+    const estado = crearEstomago(semilla, tramo);
     this.#previo = estado;
     this.vista = { current: { estado, x: estado.pos.x, y: estado.pos.y, golpe: 0, px: 0, py: 0 } };
   }
 
   /** Deja el panel como al empezar. */
   reiniciarHud() {
-    useHud.setState(HUD_INICIAL);
+    useHud.setState({ ...HUD_INICIAL, tramo: this.vista.current.estado.tramo });
   }
 
   avanzar = (dt: number) => {
@@ -143,9 +136,16 @@ export class Partida {
       const entradas = this.demostracion ? pilotoEstomago(v.estado) : this.entradas.current;
       const r = pasoEstomago(v.estado, entradas);
       v.estado = r.estado;
-      for (const e of r.eventos) this.#avisar(e);
-      if (r.estado.terminado) {
-        this.alTerminar(r.estado);
+      let superado: Tramo | null = null;
+      for (const e of r.eventos) {
+        this.#avisar(e);
+        if (e.tipo === "tramo_superado") superado = e.tramo;
+      }
+      if (superado !== null) {
+        this.pausada = true;
+        this.#resto = 0;
+        useHud.setState({ mensaje: null });
+        this.alSuperar(superado);
         break;
       }
     }
@@ -177,11 +177,17 @@ export class Partida {
   #publicar() {
     const e = this.vista.current.estado;
     const total = NIVEL.fondo + 4;
+    // Un consejo nuevo espera un poco: si parpadea, no se alcanza a leer.
+    const consejo = consejoEstomago(e);
+    const t = e.tic * PASO;
+    if (consejo !== this.#candidato.consejo) this.#candidato = { consejo, desde: t };
+    const firme = t - this.#candidato.desde > (consejo === "espera" ? 0.1 : 0.7);
     useHud.setState((h) => ({
       integridad: Math.round(e.integridad),
       urea: Math.round(e.urea),
       ph: Math.round(e.phLocal * 10) / 10,
-      zona: e.zona,
+      tramo: e.tramo,
+      consejo: firme ? consejo : h.consejo,
       hondura: Math.min(1, Math.round((e.pos.y / total) * 100) / 100),
       anclados: e.anclados.length,
       accion:

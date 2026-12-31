@@ -1,41 +1,57 @@
 "use client";
 
-import { PREGUNTAS, type Pregunta } from "@biofloppy/content";
+import { TARJETAS, type Tarjeta } from "@biofloppy/content";
+import type { Actividad } from "@biofloppy/learning";
 import { useEffect, useState } from "react";
 import { barajar } from "@/features/laboratorio/barajar";
+import { estaConseguida } from "@/features/niveles/niveles";
 import { useProgreso } from "@/features/progreso/progreso";
+import { Sesion } from "@/features/tarjetas/Sesion";
 import { Boton, Enlace } from "@/ui/Boton";
-import { Preguntas } from "./Preguntas";
 
 const FECHA = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long" });
 
+const minimo = (t: Tarjeta) => ({ id: t.id, secuencia: !!t.orden });
+
 export function Repaso() {
   const { listo, plan, progreso } = useProgreso();
-  const [cola, setCola] = useState<readonly Pregunta[] | null>(null);
+  const [sesion, setSesion] = useState<readonly Actividad[] | null>(null);
   const [proximo, setProximo] = useState<number | null>(null);
-  const [aciertos, setAciertos] = useState<number | null>(null);
+  const [fin, setFin] = useState<{ bien: number; total: number } | null>(null);
+  const tengo = TARJETAS.filter((t) => estaConseguida(progreso, t));
 
-  // La cola se arma una vez: responder no debe cambiarla a mitad de la serie.
+  // Se arma una vez: responder no debe cambiarla a mitad de la serie.
   useEffect(() => {
-    if (!listo || !plan || !progreso || cola) return;
+    if (!listo || !plan || !progreso || sesion) return;
     void import("@biofloppy/learning").then((l) => {
       const ahora = Date.now();
-      setCola(l.colaDeRepaso(plan, progreso, PREGUNTAS, ahora));
+      const mias = TARJETAS.filter((t) => estaConseguida(progreso, t));
+      const cola = l.colaDeRepaso(plan, progreso, mias, ahora);
+      setSesion(l.armarSesion(cola.map(minimo), progreso));
       setProximo(l.proximoRepaso(progreso, ahora));
     });
-  }, [listo, plan, progreso, cola]);
+  }, [listo, plan, progreso, sesion]);
 
-  if (!cola)
+  const practicar = (de: readonly Tarjeta[]) => {
+    if (!progreso) return;
+    void import("@biofloppy/learning").then((l) => {
+      const elegidas = barajar(de, String(Date.now())).slice(0, 8);
+      setFin(null);
+      setSesion(l.armarSesion(elegidas.map(minimo), progreso));
+    });
+  };
+
+  if (!sesion)
     return (
       <p role="status" className="text-suave">
         Preparando tu repaso…
       </p>
     );
-  if (aciertos !== null)
+  if (fin)
     return (
       <div className="aparecer">
-        <h1 className="text-4xl font-bold">
-          {aciertos} de {cola.length}
+        <h1 className="font-bold text-4xl">
+          {fin.bien} de {fin.total}
         </h1>
         <p className="mt-3 max-w-prose text-lg text-suave">
           Listo por ahora. Repasar un poco cada pocos días funciona mejor que hacerlo todo de una
@@ -46,8 +62,8 @@ export function Repaso() {
           <Boton
             tono="borde"
             onClick={() => {
-              setCola(null);
-              setAciertos(null);
+              setSesion(null);
+              setFin(null);
             }}
           >
             Buscar más
@@ -55,28 +71,31 @@ export function Repaso() {
         </div>
       </div>
     );
-  if (cola.length === 0)
+  if (sesion.length === 0)
     return (
       <div className="aparecer">
-        <h1 className="text-4xl font-bold">No tienes nada pendiente</h1>
+        <h1 className="font-bold text-4xl">
+          {tengo.length ? "No tienes nada pendiente" : "Aún no tienes tarjetas"}
+        </h1>
         <p className="mt-3 max-w-prose text-lg text-suave">
-          {proximo
-            ? `Tu próximo repaso es el ${FECHA.format(proximo)}.`
-            : "Ya viste todas las preguntas."}
+          {!tengo.length
+            ? "Cada lección del curso te da una, y los niveles del mapa, varias. También puedes practicar con todas desde ya."
+            : proximo
+              ? `Tu próximo repaso es el ${FECHA.format(proximo)}.`
+              : "Ya repasaste todas las que tienes."}
         </p>
-        <Boton
-          tono="borde"
-          className="mt-6"
-          onClick={() => setCola(barajar(PREGUNTAS, String(Date.now())).slice(0, 8))}
-        >
-          Practicar de todas formas
-        </Boton>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {!tengo.length && <Enlace href="/curso">Empezar el curso</Enlace>}
+          <Boton tono="borde" onClick={() => practicar(tengo.length ? tengo : TARJETAS)}>
+            {tengo.length ? "Practicar de todas formas" : "Practicar con todas"}
+          </Boton>
+        </div>
       </div>
     );
   return (
     <>
       <h1 className="sr-only">Repaso</h1>
-      <Preguntas preguntas={cola} alTerminar={setAciertos} />
+      <Sesion actividades={sesion} alTerminar={setFin} />
     </>
   );
 }

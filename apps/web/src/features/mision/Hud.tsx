@@ -1,7 +1,8 @@
 "use client";
 
-import { NIVEL } from "@biofloppy/sim";
+import { type Consejo, NIVEL } from "@biofloppy/sim";
 import { CircleCheck, Info, Pause, TriangleAlert } from "lucide-react";
+import { enFrase, NIVELES_MISION } from "@/features/niveles/niveles";
 import { useHud } from "./partida";
 
 function Barra({
@@ -49,18 +50,22 @@ function PapelPh({ ph }: { ph: number }) {
   );
 }
 
-const OBJETIVO = {
-  luz: "Baja hasta el moco",
-  moco: "Cruza el moco hasta el epitelio",
-  epitelio: "Ánclate a los receptores Lewis b",
-} as const;
+/** Qué hacer ahora mismo. Una frase corta que se lee sin dejar de nadar. */
+const CONSEJO: Record<Consejo, string> = {
+  protegete: "Enciende la ureasa y baja",
+  busca_urea: "Sigue la flecha y recoge urea",
+  baja: "Baja hasta el moco",
+  ablanda: "Mantén la ureasa: el gel se ablandará",
+  espera: "Espera a que se apague el chorro",
+  avanza: "Está fluido: baja",
+  busca_receptor: "Sigue la flecha: dos triángulos rojos",
+  adhierete: "Mantén la acción para anclarte",
+  otro_receptor: "Sin triángulos no sirve: busca otro",
+};
 
 export function Hud({ alPausar }: { alPausar: () => void }) {
   const h = useHud();
-  const objetivo =
-    h.zona === "epitelio"
-      ? `${OBJETIVO.epitelio}: ${h.anclados} de ${NIVEL.anclajesNecesarios}`
-      : OBJETIVO[h.zona];
+  const n = NIVELES_MISION[h.tramo];
   const Icono =
     h.mensaje?.tono === "peligro"
       ? TriangleAlert
@@ -95,9 +100,18 @@ export function Hud({ alPausar }: { alPausar: () => void }) {
           <Pause className="size-5" aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-3 w-fit rounded-md bg-fondo/72 px-3.5 py-2 font-semibold sm:absolute sm:top-5 sm:left-1/2 sm:mt-0 sm:-translate-x-1/2">
-        {objetivo}
-      </p>
+      <div className="mt-3 w-fit rounded-md bg-fondo/72 px-3.5 py-2 md:absolute md:top-5 md:left-1/2 md:mt-0 md:-translate-x-1/2 md:text-center">
+        <p className="text-sm text-lugol">
+          Nivel {n?.numero} de {NIVELES_MISION.length}: {enFrase(n?.nombre ?? "")}
+          {h.tramo === 2 && (
+            <span className="dato text-texto">
+              {" "}
+              {h.anclados}/{NIVEL.anclajesNecesarios}
+            </span>
+          )}
+        </p>
+        <p className="font-semibold">{CONSEJO[h.consejo]}</p>
+      </div>
       <div
         aria-hidden="true"
         className="absolute top-1/2 right-5 h-[34vh] w-1.5 -translate-y-1/2 rounded-full bg-[linear-gradient(#f5b04c_0_32%,#8b5cf6_32%_88%,#ff6b9a_88%)] opacity-80"

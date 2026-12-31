@@ -12,9 +12,12 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { Particulas } from "./EscenaEstomago";
 import { type LecturaMicrobio, Microbio } from "./Microbio";
-import { crearHalo, crearMembrana, RELOJ, RUIDO, TINTE } from "./materiales";
+import { crearHalo, RELOJ, TINTE } from "./materiales";
+import { geometriaGlucosa } from "./moleculas";
+import { Particulas } from "./Particulas";
+import { crearSolido } from "./tejido";
+import { TEXTURA_PENDIENTE, TEXTURA_RUIDO } from "./texturas";
 
 export interface VistaPlaca {
   estado: EstadoPlaca;
@@ -26,32 +29,45 @@ export interface VistaPlaca {
 
 const punto = new Vector3();
 
-/** Agar visto desde arriba, con ondas de nutriente cuando hay una fuente. */
+/** Agar visto desde arriba, dentro de su placa de vidrio. Una fuente de nutriente emite ondas. */
 function crearAgar() {
   return new ShaderMaterial({
     depthWrite: false,
     uniforms: {
       uTiempo: RELOJ,
+      uRuido: TEXTURA_RUIDO,
+      uPendiente: TEXTURA_PENDIENTE,
       uFuente: { value: new Vector2() },
-      uSenal: { value: 0 },
       uFin: { value: 0 },
     },
     vertexShader: /* glsl */ `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: /* glsl */ `
-uniform float uTiempo, uSenal, uFin; uniform vec2 uFuente; varying vec2 vP;
-${RUIDO}
+uniform sampler2D uRuido, uPendiente; uniform float uTiempo, uFin; uniform vec2 uFuente; varying vec2 vP;
 void main(){
-  float r = length(vP), R = ${PLACA.radio.toFixed(1)};
-  float n = fbm(vec3(vP * .16, uTiempo * .05));
-  vec3 agar = mix(vec3(.014, .007, .034), vec3(.055, .024, .115), n);
-  agar += vec3(.09, .05, .16) * smoothstep(.72, .5, abs(fract(r * .5) - .5) * 2.) * .05;
+  float r = length(vP), R = ${PLACA.radio.toFixed(1)}, t = uTiempo;
+  vec2 dir = vP / max(r, .001);
+  vec4 a = texture2D(uRuido, vP * .017 + t * .0012), b = texture2D(uRuido, vP * .043 - t * .0008);
+  vec2 g = texture2D(uPendiente, vP * .030).rg - .5;
+  // Luz de lámpara desde arriba a la izquierda y grano fino del gel.
+  float luz = clamp(1. - length(vP - vec2(-9., 10.)) / 42., 0., 1.);
+  vec3 agar = mix(vec3(.026, .011, .062), vec3(.125, .050, .225), luz * luz) * (.62 + a.r * .55 + b.r * .25);
+  agar += vec3(.42, .30, .72) * clamp(dot(g, vec2(-.6, .8)) * 1.6, 0., 1.) * (.05 + luz * .13);
+  // Redes de luz que atraviesan la película de agua.
+  float red = texture2D(uRuido, vP * .026 + t * vec2(.005, .003)).a * texture2D(uRuido, vP * .035 - t * vec2(.004, .006)).a;
+  agar += vec3(.45, .30, .95) * pow(red * 2.1, 3.) * .16 * (.3 + luz);
   float d = length(vP - uFuente);
-  float halo = exp(-d / 5.) * uFin;
-  agar += vec3(.05, .6, .42) * halo * (.7 + .3 * sin(d * 1.6 - uTiempo * 3.));
-  float fuera = smoothstep(R, R + .35, r);
-  vec3 c = mix(agar, vec3(.016, .009, .03), fuera);
-  c += vec3(.55, .45, .9) * exp(-abs(r - R - .5) * 3.2) * .7;
-  c += vec3(.35, .28, .6) * exp(-abs(r - R - 1.7) * 5.) * .35;
+  agar += vec3(.05, .6, .42) * exp(-d / 5.) * uFin * (.7 + .3 * sin(d * 1.6 - t * 3.));
+  // El menisco sube junto a la pared y se oscurece antes del borde.
+  agar *= 1. - .55 * smoothstep(R - 3.2, R - .3, r);
+  agar += vec3(.32, .22, .62) * exp(-abs(r - R + 1.5) * 2.4) * .22;
+  float brillo = .30 + .70 * pow(max(dot(dir, normalize(vec2(-.6, .8))), 0.), 3.) + .35 * pow(max(dot(dir, normalize(vec2(.7, -.7))), 0.), 6.);
+  float fuera = smoothstep(R, R + .3, r);
+  vec3 mesa = vec3(.016, .009, .03) + vec3(.05, .025, .10) * exp(-(r - R) * .16) * (.5 + a.r * .5);
+  vec3 c = mix(agar, mesa, fuera);
+  // Pared de vidrio: dos filos y el grueso entre ellos.
+  float grueso = smoothstep(R, R + .25, r) * smoothstep(R + 2.1, R + 1.7, r);
+  c = mix(c, vec3(.10, .07, .19) * (.6 + a.g * .6), grueso * .7);
+  c += vec3(.72, .62, 1.) * (exp(-abs(r - R - .1) * 6.) * .9 + exp(-abs(r - R - 1.85) * 7.) * .55) * brillo;
   gl_FragColor = vec4(c, 1.);
   #include <colorspace_fragment>
 }`,
@@ -80,12 +96,12 @@ export function EscenaPlaca({
   const m = useMemo(
     () => ({
       agar: crearAgar(),
-      azucar: crearMembrana({
-        interior: "#0b6b52",
-        borde: TINTE.malaquita,
-        opacidad: 0.7,
-        potencia: 1.8,
-        grano: 3,
+      glucosa: geometriaGlucosa(),
+      azucar: crearSolido({
+        colorPorVertice: true,
+        sombra: "#1d3a4a",
+        brillo: 1.2,
+        ambiente: TINTE.malaquita,
       }),
       halo: crearHalo(TINTE.malaquita, 0.5),
       sentido: crearHalo(TINTE.malaquita, 0),
@@ -115,7 +131,14 @@ export function EscenaPlaca({
     comida.current?.children.forEach((g, i) => {
       const n = e.nutrientes.find((x) => x.id === i);
       g.visible = e.leccion === "nadar" && !!n;
-      if (n) g.position.set(n.x, n.y + Math.sin(RELOJ.value * 1.6 + i) * 0.2, 0);
+      if (!n) return;
+      g.position.set(n.x, n.y + Math.sin(RELOJ.value * 1.6 + i) * 0.2, 0);
+      const t = RELOJ.value;
+      g.children[1]?.rotation.set(
+        Math.sin(t * 0.7 + i) * 0.5,
+        Math.sin(t * 0.5 + i * 2) * 0.6,
+        t * 0.3 + i,
+      );
     });
     if (sentido.current && m.sentido.uniforms.uFuerza) {
       sentido.current.position.set(v.x, v.y, -0.8);
@@ -139,10 +162,7 @@ export function EscenaPlaca({
             <mesh material={m.halo} scale={[6, 6, 1]} position={[0, 0, -0.5]}>
               <planeGeometry />
             </mesh>
-            {/* Glucosa: un anillo de seis miembros. */}
-            <mesh material={m.azucar} rotation={[0.5, 0.2, 0]}>
-              <torusGeometry args={[0.62, 0.24, 14, 6]} />
-            </mesh>
+            <mesh geometry={m.glucosa} material={m.azucar} scale={0.82} />
           </group>
         ))}
       </group>

@@ -47,11 +47,23 @@
   --color-accion-alta: #7c3aed;
   --font-titulo: var(--fuente-titulo), system-ui, sans-serif;
   --font-texto: var(--fuente-texto), system-ui, sans-serif;
-  --font-dato: var(--fuente-dato), ui-monospace, monospace;
+  /* La de texto cubre los signos que le faltan a la mono, como µ. */
+  --font-dato: var(--fuente-dato), var(--fuente-texto), ui-monospace, monospace;
   --ease-sale: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Con el tema claro puesto. */
+@custom-variant claro (
+  &:where([data-tema="claro"], [data-tema="claro"] *):not(
+    :where([data-tema="oscuro"], [data-tema="oscuro"] *)
+  )
+);
+
 @layer base {
+  /* El color se hereda ya resuelto: cada zona con tema propio lo vuelve a fijar. */
+  [data-tema] {
+    color: var(--texto);
+  }
   html {
     background: var(--fondo);
     scroll-behavior: smooth;
@@ -120,6 +132,18 @@
   animation: aparecer 0.5s var(--ease-sale) backwards;
 }
 
+@keyframes sacudir {
+  25% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(5px);
+  }
+}
+@utility sacudir {
+  animation: sacudir 0.28s ease-in-out;
+}
+
 /* biome-ignore-start lint/complexity/noImportantStyles: debe ganar a cualquier animación */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -132,3 +156,165 @@
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: fin de la excepción */
+
+/* Tarjetas: por delante siempre oscuras; por detrás siguen el tema. El tamaño sigue a la letra. */
+.tarjeta {
+  perspective: 1100px;
+  border-radius: 0.9em;
+}
+.tarjeta-giro {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--ix, 0deg)) rotateY(var(--iy, 0deg));
+  transition: transform 0.55s var(--ease-sale);
+}
+.tarjeta-giro[data-volteada="true"] {
+  transform: rotateX(var(--ix, 0deg)) rotateY(calc(180deg + var(--iy, 0deg)));
+}
+.tarjeta-cara {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.9em;
+  backface-visibility: hidden;
+  box-shadow: 0 0.6em 1.6em -0.6em rgb(11 7 20 / 0.65);
+}
+.tarjeta-frente {
+  background: linear-gradient(170deg, var(--hondo), #0d0819 72%);
+  border: 0.13em solid color-mix(in srgb, var(--luz) 55%, transparent);
+}
+.tarjeta-dorso {
+  background: var(--panel);
+  color: var(--texto);
+  border: 0.13em solid color-mix(in srgb, var(--luz) 80%, var(--panel));
+  transform: rotateY(180deg);
+}
+.tarjeta-ventana {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 47%;
+  margin: 0.6em 0.75em;
+  overflow: hidden;
+  border-radius: 0.5em;
+  background: radial-gradient(120% 110% at 50% 20%, var(--hondo), #0b0714 82%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.tarjeta-ventana-dorso {
+  height: 39%;
+  margin: 0;
+  border-radius: 0;
+}
+.tarjeta-cerrada {
+  border: 0.13em dashed var(--linea);
+  background:
+    repeating-linear-gradient(
+      60deg,
+      color-mix(in srgb, var(--linea) 38%, transparent) 0 1px,
+      transparent 1px 0.9em
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      color-mix(in srgb, var(--linea) 38%, transparent) 0 1px,
+      transparent 1px 0.9em
+    ),
+    var(--panel);
+}
+
+/* Curso: la ventana de los dibujos y de las prácticas. */
+.escena {
+  background: radial-gradient(115% 120% at 50% 12%, var(--hondo), #0b0714 86%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--luz) 34%, transparent),
+    0 1.4rem 3rem -1.8rem rgb(11 7 20 / 0.8);
+}
+@keyframes girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.girar {
+  animation: girar 0.5s linear infinite;
+}
+@keyframes zona-mal {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.zona-mal {
+  animation: zona-mal 0.32s ease-out;
+}
+
+/* Laboratorio: papel, controles deslizantes y reacciones. */
+.hoja {
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  box-shadow: 0 1.1rem 2.4rem -1.4rem rgb(46 16 101 / 0.4);
+}
+
+/* En el teléfono la navegación va abajo, al alcance del pulgar. */
+@media (width < 40rem) {
+  body:has(.barra) {
+    padding-bottom: calc(4.4rem + env(safe-area-inset-bottom));
+  }
+  html:has(.barra) {
+    scroll-padding-bottom: 5.5rem;
+  }
+}
+.deslizador {
+  height: 2.75rem;
+  accent-color: var(--violeta);
+  cursor: grab;
+}
+@keyframes burbuja {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+.burbuja {
+  animation: burbuja 1.5s ease-out infinite both;
+}
+@keyframes caer {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+.gotas path {
+  animation: caer 0.6s ease-in infinite both;
+}
+@keyframes firmar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.firma {
+  stroke-dasharray: 1;
+  animation: firmar 1.4s ease-in-out;
+}

@@ -17,9 +17,16 @@ export const useCalidad = create<EstadoCalidad>((set) => ({
 
 export const AJUSTES: Record<
   Calidad,
-  { dpr: [number, number]; particulas: number; postproceso: boolean; muestras: number }
+  {
+    /** Densidad de píxeles máxima que se aprovecha. */
+    densidad: number;
+    /** Parte de esa resolución que se dibuja. El navegador la amplía. */
+    escala: number;
+    particulas: number;
+    postproceso: boolean;
+  }
 > = {
-  alta: { dpr: [1, 1.75], particulas: 900, postproceso: true, muestras: 4 },
-  media: { dpr: [1, 1.25], particulas: 400, postproceso: true, muestras: 0 },
-  baja: { dpr: [0.75, 1], particulas: 150, postproceso: false, muestras: 0 },
+  alta: { densidad: 1.75, escala: 1, particulas: 900, postproceso: true },
+  media: { densidad: 1.25, escala: 0.85, particulas: 400, postproceso: true },
+  baja: { densidad: 1, escala: 0.75, particulas: 150, postproceso: false },
 };

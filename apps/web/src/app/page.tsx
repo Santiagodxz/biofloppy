@@ -1,5 +1,7 @@
-import { PISTAS, REGIONES } from "@biofloppy/content";
+import { LECCIONES, leccionesDe, MODULOS, PISTAS, REGIONES } from "@biofloppy/content";
 import Link from "next/link";
+import { tarjetaDe } from "@/features/curso/curso";
+import { Ilustracion } from "@/features/curso/Escena";
 import { Campo } from "@/features/portada/Campo";
 import { AvisoBorrador } from "@/ui/AvisoBorrador";
 import { Enlace } from "@/ui/Boton";
@@ -17,26 +19,62 @@ export default function Portada() {
               Esta vez, el microbio eres tú
             </h1>
             <p className="mt-7 max-w-[46ch] text-lg text-suave sm:text-xl">
-              Recorre el cuerpo humano con las armas de una bacteria real. Luego pasa al laboratorio
-              e identifícala como profesional.
+              Aprende microbiología y bioanálisis desde cero. Después recorre el cuerpo humano como
+              una bacteria real e identifícala en el laboratorio.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Enlace href="/mapa">Abrir el mapa</Enlace>
-              <Enlace href="/tutorial" tono="borde">
-                Aprender a nadar
+              <Enlace href="/curso">Empezar el curso</Enlace>
+              <Enlace href="/mapa" tono="borde">
+                Abrir el mapa
               </Enlace>
             </div>
             <p className="mt-5 text-sm text-suave">
               Gratis y sin cuenta. El progreso se guarda en tu navegador.
             </p>
           </div>
-          <div className="relative mx-auto aspect-square w-full max-w-[30rem] lg:max-w-none lg:w-[118%]">
+          <div
+            data-tema="oscuro"
+            className="relative mx-auto aspect-square w-full max-w-[30rem] lg:max-w-none lg:w-[118%]"
+          >
             <Campo />
             <div aria-hidden="true" className="absolute bottom-[13%] left-1/2 -translate-x-1/2">
               <div className="h-1.5 w-20 border-texto border-x-2 border-b-2" />
               <p className="dato mt-1.5 text-center text-sm">2 µm</p>
             </div>
           </div>
+        </section>
+
+        <section aria-labelledby="titulo-curso" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <h2 id="titulo-curso" className="max-w-[18ch] text-4xl font-bold sm:text-5xl">
+            Primero, las bases
+          </h2>
+          <p className="mt-5 max-w-prose text-lg text-suave">
+            {LECCIONES.length} lecciones cortas para quien nunca ha visto el tema. Cada una termina
+            con las manos en algo: medir un halo, girar una centrífuga, buscar una bacteria.
+          </p>
+          <ol className="mt-10 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {MODULOS.map((m) => {
+              const primera = leccionesDe(m.id)[0];
+              return (
+                <li key={m.id}>
+                  <Link href={`/curso/${primera?.id ?? ""}`} className="group block rounded-2xl">
+                    {primera && (
+                      <Ilustracion
+                        figura={m.figura}
+                        tema={tarjetaDe(primera).tema}
+                        nombres={false}
+                        className="transition-transform duration-300 group-hover:-translate-y-1"
+                      />
+                    )}
+                    <h3 className="mt-4 text-xl font-bold decoration-2 decoration-violeta underline-offset-4 group-hover:underline">
+                      <span className="text-suave">{m.numero}</span> {m.titulo}
+                    </h3>
+                  </Link>
+                  <p className="mt-1.5 text-suave">{m.resumen}</p>
+                </li>
+              );
+            })}
+          </ol>
         </section>
 
         <section aria-labelledby="titulo-dos" className="border-linea border-t bg-panel">
