@@ -1,4 +1,4 @@
-export type Canal = "juego" | "laboratorio" | "lectura";
+export type Canal = "juego" | "laboratorio" | "lectura" | "curso";
 export type Valoracion = "olvido" | "dificil" | "bien" | "facil";
 
 interface Base {
@@ -26,6 +26,14 @@ export type EventoAprendizaje =
       /** Falso si se vio la demostración o se saltó el recorrido. */
       readonly jugada: boolean;
     })
+  | (Base & {
+      readonly tipo: "nivel";
+      readonly nivelId: string;
+      /** Falso si se pasó con la demostración. */
+      readonly jugada: boolean;
+    })
+  | (Base & { readonly tipo: "leccion"; readonly leccionId: string })
+  | (Base & { readonly tipo: "tarjetas"; readonly ids: readonly string[] })
   | (Base & { readonly tipo: "tutorial" });
 
 type SinBase<T> = T extends unknown ? Omit<T, "id" | "ocurrido"> : never;

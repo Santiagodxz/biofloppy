@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import {
+  armarSesion,
   calcularDominio,
   calcularProgreso,
   colaDeRepaso,
@@ -80,6 +81,81 @@ describe("motor de aprendizaje", () => {
     const p = calcularProgreso(plan, [mision]);
     expect(p.experiencia).toBe(140);
     expect(calcularDominio(plan, p, PREGUNTAS, T0).every((d) => d.valor === 0)).toBe(true);
+  });
+
+  it("los niveles y las tarjetas se acumulan sin subir el dominio", () => {
+    const p = calcularProgreso(plan, [
+      crearEvento({ tipo: "nivel", nivelId: "lago", jugada: true }, T0),
+      crearEvento({ tipo: "nivel", nivelId: "lago", jugada: true }, T0 + 1),
+      crearEvento({ tipo: "tarjetas", ids: ["a", "b"] }, T0 + 2),
+      respuesta("c", false, T0 + 3),
+    ]);
+    expect([...p.niveles]).toEqual(["lago"]);
+    expect([...p.tarjetas]).toEqual(["a", "b", "c"]);
+    expect(p.experiencia).toBe(24);
+    expect(calcularDominio(plan, p, PREGUNTAS, T0 + 3).every((d) => d.valor === 0)).toBe(true);
+  });
+
+  it("una lección suma una sola vez y no sube el dominio", () => {
+    const p = calcularProgreso(plan, [
+      crearEvento({ tipo: "leccion", leccionId: "virus" }, T0),
+      crearEvento({ tipo: "leccion", leccionId: "virus" }, T0 + DIA),
+    ]);
+    expect([...p.lecciones]).toEqual(["virus"]);
+    expect(p.experiencia).toBe(10);
+    expect(calcularDominio(plan, p, PREGUNTAS, T0).every((d) => d.valor === 0)).toBe(true);
+  });
+
+  it("una misión anterior a los niveles cuenta como completa; una nueva, no", () => {
+    const mision = (t: number) =>
+      crearEvento(
+        {
+          tipo: "mision",
+          misionId: "estomago",
+          segundos: 0,
+          lisis: 0,
+          jugada: false,
+          aciertosLaboratorio: 0,
+          totalLaboratorio: 6,
+        },
+        t,
+      );
+    const nivel = crearEvento({ tipo: "nivel", nivelId: "laboratorio", jugada: true }, T0);
+    expect([...calcularProgreso(plan, [mision(T0)]).completas]).toEqual(["estomago"]);
+    expect([...calcularProgreso(plan, [mision(T0 - 1), nivel]).completas]).toEqual(["estomago"]);
+    expect(calcularProgreso(plan, [nivel, mision(T0)]).completas.size).toBe(0);
+  });
+
+  it("la sesión varía las actividades y casi no usa opción múltiple", () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `k${i}`);
+    const conceptos = ids.map((id) => ({ id, secuencia: id === "k3" }));
+    const usados = (s: ReturnType<typeof armarSesion>) =>
+      s.flatMap((a) => (a.tipo === "emparejar" ? a.ids : [a.id])).sort();
+    const contar = (s: ReturnType<typeof armarSesion>, tipo: string) =>
+      s.filter((a) => a.tipo === tipo).length;
+
+    const nueva = armarSesion(conceptos, calcularProgreso(plan, []));
+    expect(usados(nueva)).toEqual([...ids].sort());
+    expect(contar(nueva, "comprobar")).toBe(0);
+    expect(contar(nueva, "ordenar")).toBe(1);
+    expect(contar(nueva, "emparejar")).toBe(1);
+
+    // También en la primera sesión, que solo trae cinco tarjetas nuevas.
+    const corta = armarSesion(
+      conceptos.filter((c) => !c.secuencia).slice(0, 5),
+      calcularProgreso(plan, []),
+    );
+    expect(corta.map((a) => a.tipo).sort()).toEqual(["emparejar", "voltear", "voltear"]);
+
+    const sabidas = calcularProgreso(
+      plan,
+      ids.flatMap((id) => [respuesta(id, true, T0), respuesta(id, true, T0 + DIA)]),
+    );
+    const repaso = armarSesion(conceptos, sabidas);
+    expect(usados(repaso)).toEqual([...ids].sort());
+    expect(contar(repaso, "comprobar")).toBe(2);
+    expect(armarSesion(conceptos.slice(0, 3), sabidas)).toHaveLength(3);
+    expect(armarSesion([], sabidas)).toEqual([]);
   });
 
   it("un evento repetido no cuenta dos veces y el orden de llegada no importa", () => {
